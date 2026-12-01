@@ -55,6 +55,8 @@ def prepare_export() -> None:
 
     print("Generant els fitxers estàtics...")
     run(sys.executable, str(ROOT / "tools/export-site.py"))
+    print("Aplicant SEO, correu de reserves i mapa...")
+    run(sys.executable, str(ROOT / "tools/postprocess-site.py"), str(DIST))
 
 
 def validate_export() -> list[Path]:

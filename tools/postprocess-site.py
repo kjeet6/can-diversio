@@ -1,0 +1,130 @@
+"""Post-process the exported static site: SEO meta, reserves@ mailbox, map, no legal pages."""
+import re, shutil, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "sites/can-diversio-preview/dist"
+BASE = "https://candiversio.cat"
+MAIL = "reserves@candiversio.cat"
+ADDR_Q = "Carrer+de+la+T%C3%A8cnica+3,+17178+Les+Preses,+Girona"
+
+# 1. delete legal pages
+for d in ("content/2-legal-notice", "content/3-terms-and-conditions-of-use"):
+    shutil.rmtree(DIST / d, ignore_errors=True)
+
+# 2. og image
+shutil.copy2(ROOT / "work/can-diversio-enllac-public.jpg", DIST / "img/og-can-diversio.jpg")
+
+META = {
+    "index.html": ("/", "Can Diversió – Parc infantil i festes a Les Preses",
+        "Can Diversió, parc infantil i festes d'aniversari a Les Preses (Girona). Descobreix Planeta Màgic i reserva la teva visita o la festa dels teus fills.", "ca_ES"),
+    "es/index.html": ("/es/", "Can Diversió – Parque infantil y fiestas en Les Preses",
+        "Can Diversió, parque infantil y fiestas de cumpleaños en Les Preses (Girona). Descubre Planeta Màgic y reserva tu visita o la fiesta de tus hijos.", "es_ES"),
+    "content/7-planeta-magic/index.html": ("/content/7-planeta-magic/", "Planeta Màgic, parc infantil a Les Preses | Can Diversió",
+        "Planeta Màgic, el parc d'oci infantil de Can Diversió a Les Preses: jocs per a nens i nenes de 0 a 12 anys, paquets de festa i reserves per correu.", "ca_ES"),
+    "content/6-qui-som/index.html": ("/content/6-qui-som/", "Qui som | Can Diversió, parc infantil a Les Preses",
+        "Coneix l'equip de Can Diversió, el parc infantil i espai de festes d'aniversari de Les Preses (Girona). Horaris, adreça i com contactar-nos.", "ca_ES"),
+    "content/8-preus/index.html": ("/content/8-preus/", "Preus i paquets d'aniversari | Can Diversió",
+        "Consulta els preus del parc infantil i els paquets d'aniversari de Can Diversió a Les Preses. Reserva per correu a reserves@candiversio.cat.", "ca_ES"),
+    "contacteu-nos/index.html": ("/contacteu-nos/", "Contacte i reserves | Can Diversió, Les Preses",
+        "Reserva el parc infantil o una festa d'aniversari a Can Diversió. Escriu-nos a reserves@candiversio.cat o ve a Carrer de la Tècnica, 3, Les Preses.", "ca_ES"),
+}
+
+
+def set_head(html, path, canon, title, desc, locale):
+    url = BASE + canon
+    html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1, flags=re.S)
+    html = re.sub(r'\s*<meta name="description"[^>]*>', "", html)
+    html = re.sub(r'\s*<link rel="canonical"[^>]*>', "", html)
+    html = re.sub(r'\s*<link rel="alternate"[^>]*hreflang[^>]*>', "", html)
+    html = re.sub(r'\s*<meta property="og:(title|description|url|type|site_name|image|locale)"[^>]*>', "", html)
+    if path in ("index.html", "es/index.html"):
+        alts = (f'<link rel="alternate" href="{BASE}/" hreflang="ca">\n'
+                f'  <link rel="alternate" href="{BASE}/es/" hreflang="es">\n'
+                f'  <link rel="alternate" href="{BASE}/" hreflang="x-default">\n  ')
+    else:
+        alts = f'<link rel="alternate" href="{url}" hreflang="ca">\n  '
+    block = (f'<meta name="description" content="{desc}">\n  <link rel="canonical" href="{url}">\n  {alts}'
+             f'<meta property="og:title" content="{title}">\n  <meta property="og:description" content="{desc}">\n'
+             f'  <meta property="og:url" content="{url}">\n  <meta property="og:site_name" content="Can Diversió">\n'
+             f'  <meta property="og:type" content="website">\n  <meta property="og:locale" content="{locale}">\n'
+             f'  <meta property="og:image" content="{BASE}/img/og-can-diversio.jpg">\n'
+             f'  <meta name="twitter:card" content="summary_large_image">\n')
+    return html.replace("</title>", "</title>\n  " + block, 1)
+
+
+LOCAL_LD = f'''<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"AmusementPark","name":"Can Diversió","url":"{BASE}/","image":"{BASE}/img/og-can-diversio.jpg","email":"{MAIL}","address":{{"@type":"PostalAddress","streetAddress":"Carrer de la Tècnica, 3","postalCode":"17178","addressLocality":"Les Preses","addressRegion":"Girona","addressCountry":"ES"}},"hasMap":"https://www.google.com/maps?q={ADDR_Q}","openingHoursSpecification":[{{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"16:00","closes":"21:00"}},{{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"11:00","closes":"22:00"}}]}}
+</script>
+'''
+
+MAP_BLOCK = f'''              <div class="ct-map" data-cd-reveal>
+                <iframe title="Mapa de Can Diversió a Google Maps" src="https://www.google.com/maps?q={ADDR_Q}&amp;output=embed" width="100%" height="280" style="border:0;border-radius:18px" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                <p><a href="https://www.google.com/maps/search/?api=1&amp;query={ADDR_Q}" target="_blank" rel="noopener noreferrer">Obre a Google Maps ↗</a></p>
+              </div>
+'''
+
+for path, (canon, title, desc, loc) in META.items():
+    f = DIST / path
+    html = f.read_text(encoding="utf-8")
+    html = set_head(html, path, canon, title, desc, loc)
+
+    # JSON-LD relative urls -> absolute
+    def fix_ld(m):
+        return re.sub(r'("(?:url|@id)"\s*:\s*")/', lambda x: x.group(1) + BASE + "/", m.group(0))
+    html = re.sub(r'<script type="application/ld\+json">.*?</script>', fix_ld, html, flags=re.S)
+    if path == "index.html":
+        html = html.replace("</head>", LOCAL_LD + "</head>", 1)
+
+    # contact details: phone -> email, gmail -> new mailbox
+    html = html.replace("lespreses26@gmail.com", MAIL)
+    html = html.replace('href="tel:+34621195398"', f'href="mailto:{MAIL}"')
+    html = re.sub(r"Reserva al 621 19 53 98", "Reserva per correu", html)
+    html = re.sub(r"Truca per reservar · 621 19 53 98", "Reserva per correu", html)
+    html = re.sub(r"Truca al 621 19 53 98", "Escriu-nos per reservar", html)
+    html = re.sub(r"(aria-label=\"Reserva [^\"]*?) al 621 19 53 98", r"\1 per correu", html)
+    html = html.replace("Truca’ns", "Escriu-nos")
+    html = html.replace('aria-label="Escriu-nos"', 'aria-label="Escriu-nos"')
+    html = html.replace('<b>Telèfon</b> <i><a href="mailto:%s">621 19 53 98</a></i>' % MAIL,
+                        '<b>Correu</b> <i><a href="mailto:%s">%s</a></i>' % (MAIL, MAIL))
+    # contact page: drop the phone sticker (email sticker already there)
+    html = re.sub(r'\s*<div class="ct-sticker"[^>]*>\s*<strong>📞 Telèfon</strong>.*?</div>', "", html, flags=re.S)
+
+    # legal links out
+    html = re.sub(r'\s*<li><a href="/content/2-legal-notice/">[^<]*</a></li>', "", html)
+    html = re.sub(r'\s*<li><a href="/content/3-terms-and-conditions-of-use/">[^<]*</a></li>', "", html)
+    html = re.sub(r'<ul>\s*</ul>', "", html)
+
+    # single H1: brand wrapper -> div, hero statement -> h1
+    html = re.sub(r'<h1 class="cd-bar__brand-wrap">(.*?)</h1>', r'<div class="cd-bar__brand-wrap">\1</div>', html, count=1, flags=re.S)
+    if path in ("index.html", "es/index.html"):
+        html = re.sub(r'<h2 class="cd-intro__statement"(.*?)</h2>', r'<h1 class="cd-intro__statement"\1</h1>', html, count=1, flags=re.S)
+
+    # contact page: form target + map
+    if path == "contacteu-nos/index.html":
+        html = html.replace("https://formsubmit.co/" + MAIL, "https://formsubmit.co/" + MAIL)
+        if "ct-map" not in html:
+            html = html.replace('</aside>', MAP_BLOCK + '            </aside>', 1)
+        html = html.replace(r"Carrer de la Tècnica, 3, 17178 Les Preses, Girona</span>",
+            f'<a href="https://www.google.com/maps/search/?api=1&amp;query={ADDR_Q}" target="_blank" rel="noopener noreferrer">Carrer de la Tècnica, 3, 17178 Les Preses, Girona</a></span>', 1)
+    f.write_text(html, encoding="utf-8")
+    print("ok", path)
+
+# 3. robots / sitemap / htaccess
+(DIST / "robots.txt").write_text(f"User-agent: *\nDisallow:\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+urls = [BASE + v[0] for v in META.values()]
+sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+for u in urls:
+    sm.append(f"  <url><loc>{u}</loc></url>")
+sm.append("</urlset>")
+(DIST / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+(DIST / ".htaccess").write_text(f"""# Canonical host: everything goes to https://candiversio.cat (301)
+RewriteEngine On
+RewriteCond %{{HTTP_HOST}} !^candiversio\\.cat$ [NC]
+RewriteRule ^(.*)$ {BASE}/$1 [R=301,L]
+
+# Removed legal pages
+Redirect 301 /content/2-legal-notice/ /
+Redirect 301 /content/3-terms-and-conditions-of-use/ /
+""", encoding="utf-8")

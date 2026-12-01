@@ -54,9 +54,26 @@ def set_head(html, path, canon, title, desc, locale):
 
 
 LOCAL_LD = f'''<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"AmusementPark","name":"Can Diversió","url":"{BASE}/","image":"{BASE}/img/og-can-diversio.jpg","email":"{MAIL}","address":{{"@type":"PostalAddress","streetAddress":"Carrer de la Tècnica, 3","postalCode":"17178","addressLocality":"Les Preses","addressRegion":"Girona","addressCountry":"ES"}},"hasMap":"https://www.google.com/maps?q={ADDR_Q}","openingHoursSpecification":[{{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"16:00","closes":"21:00"}},{{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"11:00","closes":"22:00"}}]}}
+{{"@context":"https://schema.org","@type":"AmusementPark","name":"Can Diversió","url":"{BASE}/","image":"{BASE}/img/og-can-diversio.jpg","email":"{MAIL}","description":"Parc infantil cobert i espai de festes d'aniversari a Les Preses (Girona), amb tobogans, piscina de boles i inflables gegants.","priceRange":"4 € - 27,95 €","sameAs":["https://www.instagram.com/can_diversio/"],"areaServed":"Les Preses, La Garrotxa, Girona","address":{{"@type":"PostalAddress","streetAddress":"Carrer de la Tècnica, 3","postalCode":"17178","addressLocality":"Les Preses","addressRegion":"Girona","addressCountry":"ES"}},"hasMap":"https://www.google.com/maps?q={ADDR_Q}","openingHoursSpecification":[{{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"16:00","closes":"21:00"}},{{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"11:00","closes":"22:00"}}]}}
 </script>
 '''
+
+
+FAQ = [
+ ("Què és Can Diversió?", "Can Diversió és un parc infantil cobert i espai de festes d'aniversari a Les Preses (Girona). Té tobogans, piscina de boles i inflables gegants, i activitats per a totes les edats, dels més petits als avis."),
+ ("On és i quin és l'horari?", "Estem al Carrer de la Tècnica, 3, 17178 Les Preses (Girona). Obrim de dimarts a divendres laborables de 16:00 a 21:00, i dissabte i diumenge d'11:00 a 22:00."),
+ ("Quant costa l'entrada al parc infantil?", "L'entrada d'1 hora costa 7,90 € els dies laborables i 9,90 € els festius per a nens i nenes de 3 a 12 anys, i 4 € laborables i 6 € festius per a infants de 0 a 2 anys."),
+ ("Quins paquets d'aniversari hi ha i quant costen?", "Hi ha tres paquets, amb preu per nen/a: Mini Diversió (90 minuts, de 15,95 € a 17,95 €), Súper Diversió (120 minuts, de 20,95 € a 23,45 €) i Festa Diversió (150 minuts, de 23,95 € a 27,95 €). Tots inclouen l'entrada al parc i un menú. Els preus més baixos són de dimarts a dijous."),
+ ("Com es fa una reserva?", "Les reserves es fan per correu electrònic a reserves@candiversio.cat o amb el formulari de la pàgina de contacte."),
+ ("Quines normes de seguretat hi ha?", "Els mitjons antilliscants són obligatoris. Els menors de 3 anys han d'anar acompanyats d'una persona adulta."),
+]
+FAQ_HTML = ('<section class="cd-faq" id="preguntes-frequents" aria-labelledby="cd-faq-title">'
+  '<style>.cd-faq{max-width:900px;margin:0 auto;padding:56px 20px;color:#1B0F4A}.cd-faq h2{font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 20px}'
+  '.cd-faq details{background:#fff;border:3px solid #1B0F4A;border-radius:18px;padding:14px 18px;margin:0 0 12px}'
+  '.cd-faq summary{cursor:pointer;font-weight:700;font-size:1.05rem}.cd-faq details p{margin:10px 0 0;line-height:1.55}</style>'
+  '<h2 id="cd-faq-title">Preguntes freqüents</h2>'
+  + "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
+  + '</section>\n')
 
 MAP_BLOCK = f'''              <div class="ct-map" data-cd-reveal>
                 <iframe title="Mapa de Can Diversió a Google Maps" src="https://www.google.com/maps?q={ADDR_Q}&amp;output=embed" width="100%" height="280" style="border:0;border-radius:18px" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
@@ -75,6 +92,8 @@ for path, (canon, title, desc, loc) in META.items():
     html = re.sub(r'<script type="application/ld\+json">.*?</script>', fix_ld, html, flags=re.S)
     if path == "index.html":
         html = html.replace("</head>", LOCAL_LD + "</head>", 1)
+        if "cd-faq" not in html:
+            html = html.replace("</main>", FAQ_HTML + "    </main>", 1)
 
     # contact details: phone -> email, gmail -> new mailbox
     html = html.replace("lespreses26@gmail.com", MAIL)
@@ -111,7 +130,22 @@ for path, (canon, title, desc, loc) in META.items():
     print("ok", path)
 
 # 3. robots / sitemap / htaccess
-(DIST / "robots.txt").write_text(f"User-agent: *\nDisallow:\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+bots = ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"]
+(DIST / "robots.txt").write_text("".join(f"User-agent: {b}\nDisallow:\n\n" for b in bots) + f"Sitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+(DIST / "llms.txt").write_text(f"""# Can Diversió
+> Parc infantil cobert i espai de festes d'aniversari a Les Preses (Girona). Reserves per correu: {MAIL}.
+
+## Pàgines
+- [Inici]({BASE}/): presentació i preguntes freqüents
+- [Parc infantil]({BASE}/content/7-planeta-magic/): jocs, paquets d'aniversari i preus
+- [Preus]({BASE}/content/8-preus/): entrades i paquets d'aniversari
+- [Qui som]({BASE}/content/6-qui-som/): l'equip, adreça i horaris
+- [Contacte i reserves]({BASE}/contacteu-nos/): formulari i mapa
+
+## Dades
+- Adreça: Carrer de la Tècnica, 3, 17178 Les Preses, Girona
+- Horari: dimarts a divendres laborables 16:00-21:00; dissabte i diumenge 11:00-22:00
+""", encoding="utf-8")
 urls = [BASE + v[0] for v in META.values()]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']

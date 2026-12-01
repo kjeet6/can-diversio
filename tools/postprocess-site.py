@@ -188,3 +188,74 @@ RewriteRule ^(.*)$ {BASE}/$1 [R=301,L]
 Redirect 301 /content/2-legal-notice/ /
 Redirect 301 /content/3-terms-and-conditions-of-use/ /
 """, encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Performance: intro only on the first visit (and not on small screens),
+# lighter WebP files, and WebP for <img> tags that are outside a <picture>.
+# ---------------------------------------------------------------------------
+import subprocess
+
+IMG_DIR = DIST / "themes/can-diversio/assets/img"
+ASSET_JS = DIST / "themes/can-diversio/assets/js/cd-intro.js"
+
+# 1. Intro: remember it for good (localStorage) and skip it on phones.
+INTRO_OLD_CHECK = "if (!window.sessionStorage.getItem('cdIntroSeen:v1')) {"
+INTRO_NEW_CHECK = ("if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) { return; }\n"
+                   "      if (!window.localStorage.getItem('cdIntroSeen:v1')) {")
+for page in DIST.rglob("index.html"):
+    h = page.read_text(encoding="utf-8")
+    if INTRO_OLD_CHECK in h:
+        h = h.replace(INTRO_OLD_CHECK, INTRO_NEW_CHECK)
+    h = h.replace('muted playsinline preload="auto"', 'muted playsinline preload="none"')
+    page.write_text(h, encoding="utf-8")
+if ASSET_JS.exists():
+    j = ASSET_JS.read_text(encoding="utf-8")
+    j = j.replace("window.sessionStorage.setItem(storageKey, '1')", "window.localStorage.setItem(storageKey, '1')")
+    ASSET_JS.write_text(j, encoding="utf-8")
+
+# 2. Re-encode the WebP files from their JPG/PNG originals (smaller, same look).
+def reencode_webp():
+    cwebp = shutil.which("cwebp")
+    if not cwebp or not IMG_DIR.is_dir():
+        print("cwebp not found: WebP files left as they are")
+        return
+    saved = 0
+    for webp in sorted(IMG_DIR.glob("*.webp")):
+        if ".bak." in webp.name:
+            continue
+        src = next((webp.with_suffix(e) for e in (".jpg", ".png") if webp.with_suffix(e).exists()), None)
+        if src is None:
+            continue
+        tmp = webp.with_suffix(".tmp.webp")
+        r = subprocess.run([cwebp, "-quiet", "-q", "74", "-m", "6", str(src), "-o", str(tmp)])
+        if r.returncode == 0 and tmp.exists() and tmp.stat().st_size < webp.stat().st_size:
+            saved += webp.stat().st_size - tmp.stat().st_size
+            tmp.replace(webp)
+        else:
+            tmp.unlink(missing_ok=True)
+    print(f"WebP re-encoded: saved {saved // 1024} KiB")
+
+reencode_webp()
+
+# 3. <img> outside <picture> that still point to JPG/PNG although a WebP exists.
+def swap_to_webp(m):
+    def one(u):
+        local = DIST / u.lstrip("/")
+        w = local.with_suffix(".webp")
+        return str(Path(u).with_suffix(".webp")) if u.endswith((".jpg", ".png")) and "/assets/img/" in u and w.exists() and "favicon" not in u else u
+    tag = m.group(0)
+    tag = re.sub(r'(src=")([^"]+)(")', lambda x: x.group(1) + one(x.group(2)) + x.group(3), tag)
+    tag = re.sub(r'(srcset=")([^"]+)(")', lambda x: x.group(1) + ", ".join(
+        (lambda p: one(p[0]) + (" " + p[1] if len(p) > 1 else ""))(part.strip().split(" ", 1)) for part in x.group(2).split(",")
+    ) + x.group(3), tag)
+    return tag
+
+for page in DIST.rglob("index.html"):
+    h = page.read_text(encoding="utf-8")
+    pics = []
+    masked = re.sub(r"<picture>.*?</picture>", lambda m: pics.append(m.group(0)) or f"@@PIC{len(pics)-1}@@", h, flags=re.S)
+    masked = re.sub(r"<img\b[^>]*>", swap_to_webp, masked)
+    h2 = re.sub(r"@@PIC(\d+)@@", lambda m: pics[int(m.group(1))], masked)
+    if h2 != h:
+        page.write_text(h2, encoding="utf-8")

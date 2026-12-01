@@ -1,0 +1,637 @@
+/* ==========================================================================
+   Can Diversió — BOLERA I SALA DE JOCS (cms page 9)
+   Markup: templates/cms/page-9.tpl · Behaviour: assets/js/cd-bolera.js
+   Poeza-style editorial layout (quiet paper, oversized type, lots of air)
+   set in Pixelify Sans for the Tetris / arcade feel. Scoped to .cd-bo.
+   ========================================================================== */
+
+/* Pixelify Sans — variable (400–700). SIL Open Font License 1.1
+   (@fontsource-variable/pixelify-sans 5.1.0, latin subset). */
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/pixelify-sans.woff2') format('woff2');
+}
+
+#center-column.cd-bo {
+  --bo-ink: #16112B;
+  --bo-ink-60: rgba(22, 17, 43, .6);
+  --bo-paper: #F5F2EC;
+  --bo-card: #E9E5DE;
+  --bo-px: 'Pixelify Sans', var(--cd-font-poster), monospace;
+  --bo-neon-pink: #FF4FB7;
+  --bo-neon-blue: #39C6FF;
+
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--bo-paper);
+  color: var(--bo-ink);
+}
+
+body.cms-id-9 { background: #F5F2EC; }
+body#cms.cms-id-9 main { padding-top: 0; }
+.cd-bo .page-content { gap: 0; padding: 0; }
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* Reveals (cd-bolera.js) */
+.cd-js .cd-bo [data-cd-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+  transition: opacity 1s ease var(--cd-d, 0s), transform 1s cubic-bezier(.2, .8, .2, 1) var(--cd-d, 0s);
+}
+
+.cd-js .cd-bo [data-cd-reveal].is-in { opacity: 1; transform: none; }
+
+/* Shared type: small, tracked uppercase body copy — Poeza's voice. */
+.bo-body,
+.bo-sechead p,
+.bo-card,
+.bo-pricelist li,
+.bo-vip__note {
+  font-size: .95rem;
+  letter-spacing: .06em;
+  line-height: 1.75;
+  text-transform: uppercase;
+}
+
+.bo-mark {
+  margin: 0;
+  font-family: var(--bo-px);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.bo-pending {
+  display: inline-block;
+  padding: .2em .7em;
+  border: 1px dashed currentColor;
+  border-radius: 2px;
+  font-family: var(--bo-px);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+
+.bo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1em 1.8em;
+  border: 0;
+  background: var(--bo-ink);
+  color: #fff;
+  font-family: var(--bo-px);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  /* pixel bevel */
+  box-shadow: inset -4px -4px 0 rgba(0, 0, 0, .35), inset 4px 4px 0 rgba(255, 255, 255, .18);
+  transition: background-color .2s steps(2), transform .15s steps(2);
+}
+
+.bo-btn:hover,
+.bo-btn:focus-visible { background: var(--bo-neon-pink); transform: translateY(-3px); }
+.bo-btn:focus-visible { outline: 3px solid var(--bo-neon-blue); outline-offset: 3px; }
+
+/* ==========================================================================
+   1. HERO — pixel strike canvas
+   ========================================================================== */
+
+.bo-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #0E0A24;
+  isolation: isolate;
+}
+
+.bo-hero__canvas {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.bo-hero__veil {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(60% 50% at 50% 45%, rgba(14, 10, 36, .15), rgba(14, 10, 36, .55));
+}
+
+.bo-hero__copy { text-align: center; color: #fff; }
+
+.bo-hero__title {
+  margin: 0;
+  font-family: var(--bo-px);
+  font-size: clamp(4.5rem, 16vw, 13rem);
+  font-weight: 700;
+  line-height: .85;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-shadow: .05em .05em 0 var(--bo-neon-pink), -.03em -.03em 0 var(--bo-neon-blue);
+}
+
+.bo-hero__sub {
+  margin: .5rem 0 0;
+  font-family: var(--bo-px);
+  font-size: clamp(1.2rem, 2.6vw, 2rem);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.bo-hero__strike {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  margin: 0;
+  color: #FFE45E;
+  font-family: var(--bo-px);
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-shadow: 4px 4px 0 var(--bo-neon-pink);
+  opacity: 0;
+  transform: translateX(-50%) scale(.6);
+  transition: opacity .15s steps(2), transform .25s steps(3);
+  pointer-events: none;
+}
+
+.bo-hero__strike.is-on { opacity: 1; transform: translateX(-50%) scale(1); }
+
+.bo-hero__down {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  border: 2px solid #fff;
+  color: #fff;
+  font-family: var(--bo-px);
+  font-size: 1.4rem;
+  text-decoration: none;
+  animation: bo-blink 1.2s steps(2) infinite;
+}
+
+@keyframes bo-blink { 50% { opacity: .35; } }
+
+/* ==========================================================================
+   2. TITULAR — oversized words, image between them (Poeza "a new chapter")
+   ========================================================================== */
+
+.bo-headline { padding: clamp(5rem, 12vh, 8rem) 1.25rem clamp(5rem, 14vh, 9rem); }
+
+.bo-headline .bo-mark { margin-bottom: 2rem; }
+
+.bo-big {
+  display: grid;
+  justify-items: start;
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  font-family: var(--bo-px);
+  font-size: clamp(3.8rem, 14vw, 13rem);
+  font-weight: 500;
+  line-height: .95;
+  text-transform: uppercase;
+}
+
+.bo-big__line {
+  display: block;
+  /* --f: 0 sharp, 1 blurred — cd-bolera.js, by distance from screen centre */
+  filter: blur(calc(var(--f, 0) * 10px));
+  opacity: calc(1 - var(--f, 0) * .55);
+  transform: translateX(calc(var(--f, 0) * var(--dir, -1) * 6vw));
+  will-change: filter, transform;
+}
+
+.bo-big__line--in { justify-self: end; --dir: 1; }
+.bo-big__line--mid { justify-self: center; }
+
+/* The tile between the words: Tetris blocks dropping into place. */
+.bo-big__tile {
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: clamp(200px, 30vw, 400px);
+  aspect-ratio: 2;
+  margin: .1em 0;
+  background: #0E0A24;
+  overflow: hidden;
+}
+
+.bo-big__tile i {
+  display: block;
+  box-shadow: inset -6px -6px 0 rgba(0, 0, 0, .3), inset 6px 6px 0 rgba(255, 255, 255, .3);
+  animation: bo-drop 4.8s steps(6) infinite;
+}
+
+.bo-big__tile i:nth-child(1) { background: #39C6FF; animation-delay: 0s; }
+.bo-big__tile i:nth-child(2) { background: #FF4FB7; animation-delay: .3s; }
+.bo-big__tile i:nth-child(3) { background: #FFE45E; animation-delay: .6s; }
+.bo-big__tile i:nth-child(4) { background: #8A4FBE; animation-delay: .9s; }
+.bo-big__tile i:nth-child(5) { background: #C9EE3F; animation-delay: 1.2s; }
+.bo-big__tile i:nth-child(6) { background: #39C6FF; animation-delay: 1.5s; }
+.bo-big__tile i:nth-child(7) { background: #FF4FB7; animation-delay: 1.8s; }
+.bo-big__tile i:nth-child(8) { background: #FFE45E; animation-delay: 2.1s; }
+
+@keyframes bo-drop {
+  0%       { transform: translateY(-220%); }
+  18%, 80% { transform: translateY(0); }
+  100%     { transform: translateY(220%); }
+}
+
+/* ==========================================================================
+   3. LA SALA — split
+   ========================================================================== */
+
+.bo-split {
+  display: grid;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 4vw, 4rem);
+}
+
+@media (min-width: 900px) {
+  .bo-split { grid-template-columns: 1fr 1fr; }
+}
+
+.bo-split__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  background: #0E0A24;
+}
+
+.bo-split__media img { width: 70%; height: auto; image-rendering: pixelated; }
+.bo-split__media .bo-pending { position: absolute; top: 1rem; left: 1rem; color: #fff; }
+
+.bo-split__text { max-width: 560px; justify-self: center; text-align: center; }
+
+.bo-kicker {
+  margin: 0 0 1.5rem;
+  font-family: var(--bo-px);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: .08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.bo-body { margin: 0 0 2.5rem; color: var(--bo-ink-60); text-align: justify; text-align-last: center; }
+
+.bo-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border-top: 1px solid rgba(22, 17, 43, .15);
+}
+
+.bo-stats div { padding: 1.5rem .5rem 0; }
+.bo-stats div + div { border-left: 1px solid rgba(22, 17, 43, .15); }
+
+.bo-stats dt {
+  font-family: var(--bo-px);
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bo-stats dd { margin: .5rem 0 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--bo-ink-60); }
+
+/* ==========================================================================
+   Section heads
+   ========================================================================== */
+
+.bo-sechead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 0 0 2.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(22, 17, 43, .15);
+}
+
+.bo-sechead h2 {
+  margin: 0;
+  font-family: var(--bo-px);
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.bo-sechead p { margin: 0; color: var(--bo-ink-60); }
+
+/* ==========================================================================
+   4. ARCADE — staggered grid (Poeza's stores grid)
+   ========================================================================== */
+
+.bo-arcade { padding: clamp(4rem, 10vh, 7rem) clamp(1.25rem, 4vw, 4rem); }
+
+.bo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .bo-grid { grid-template-columns: repeat(3, 1fr); }
+  /* Offset the middle column, like the reference's staggered grid. */
+  .bo-card:nth-child(3n + 2) { margin-top: 4rem; margin-bottom: -4rem; }
+}
+
+.bo-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 300px;
+  padding: 1.6rem;
+  background: var(--bo-card);
+  overflow: hidden;
+  transition: background-color .3s ease, color .3s ease;
+}
+
+.bo-card h3 { margin: 0; font-family: var(--bo-px); font-size: 1.5rem; font-weight: 600; letter-spacing: .04em; }
+
+.bo-card__foot { display: flex; justify-content: space-between; color: var(--bo-ink-60); }
+.bo-card__n { font-family: var(--bo-px); font-size: 1.2rem; }
+
+.bo-card:hover { background: var(--bo-ink); color: #fff; }
+.bo-card:hover .bo-card__foot { color: rgba(255, 255, 255, .7); }
+
+/* Pixel icon: appears and bobs on hover (placeholder until photos). */
+.bo-card__px {
+  align-self: center;
+  width: 64px;
+  height: 64px;
+  background: currentColor;
+  opacity: .15;
+  transition: opacity .3s ease, transform .3s steps(3);
+  -webkit-mask: var(--px) center / contain no-repeat;
+          mask: var(--px) center / contain no-repeat;
+  --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h4v1H2zM1 1h6v1H1zM0 2h8v3H0zM1 5h6v1H1zM2 6h1v2H2zM5 6h1v2H5z'/%3E%3C/svg%3E");
+}
+
+.bo-card__px--hockey { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 2h4v1H3zM2 3h6v1H2zM1 4h3v1H1zM6 4h3v1H6zM1 5h3v1H1zM6 5h3v1H6zM2 6h6v1H2zM3 7h4v1H3zM1 9h8v1H1z'/%3E%3C/svg%3E"); }
+.bo-card__px--basket { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1H2zM2 1h1v1H2zM7 1h1v1H7zM3 2h1v1H3zM6 2h1v1H6zM3 3h4v1H3zM3 5h4v1H3zM2 6h1v1H2zM4 6h2v1H4zM7 6h1v1H7zM1 7h1v1H1zM4 7h2v1H4zM8 7h1v1H8zM1 8h8v1H1zM2 9h1v1H2zM4 9h2v1H4zM7 9h1v1H7z'/%3E%3C/svg%3E"); }
+.bo-card__px--race { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h4v1H3zM2 2h1v1H2zM7 2h1v1H7zM1 3h8v1H1zM0 4h10v1H0zM0 5h2v1H0zM3 5h4v1H3zM8 5h2v1H8zM0 6h10v1H0zM1 7h2v1H1zM7 7h2v1H7zM1 8h2v1H1zM7 8h2v1H7z'/%3E%3C/svg%3E"); }
+.bo-card__px--dance { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h4v1H3zM3 1h1v1H3zM6 1h1v1H6zM3 2h1v1H3zM6 2h1v1H6zM3 3h1v1H3zM6 3h1v1H6zM1 4h3v1H1zM5 4h3v1H5zM0 5h4v1H0zM5 5h4v1H5zM1 6h2v1H1zM6 6h2v1H6zM0 8h2v1H0zM3 8h2v1H3zM6 8h2v1H6zM9 8h1v1H9zM0 9h2v1H0zM3 9h2v1H3zM6 9h2v1H6zM9 9h1v1H9z'/%3E%3C/svg%3E"); }
+.bo-card__px--target { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h4v1H3zM1 1h2v1H1zM7 1h2v1H7zM1 2h1v1H1zM3 2h4v1H3zM8 2h1v1H8zM0 3h1v1H0zM2 3h1v1H2zM7 3h1v1H7zM9 3h1v1H9zM0 4h1v1H0zM2 4h1v1H2zM4 4h2v1H4zM7 4h1v1H7zM9 4h1v1H9zM0 5h1v1H0zM2 5h1v1H2zM4 5h2v1H4zM7 5h1v1H7zM9 5h1v1H9zM0 6h1v1H0zM2 6h1v1H2zM7 6h1v1H7zM9 6h1v1H9zM1 7h1v1H1zM3 7h4v1H3zM8 7h1v1H8zM1 8h2v1H1zM7 8h2v1H7zM3 9h4v1H3z'/%3E%3C/svg%3E"); }
+.bo-card__px--pinball { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1H2zM1 1h1v1H1zM8 1h1v1H8zM0 2h1v1H0zM3 2h2v1H3zM9 2h1v1H9zM0 3h1v1H0zM3 3h2v1H3zM7 3h1v1H7zM9 3h1v1H9zM0 4h1v1H0zM8 4h2v1H8zM0 5h1v1H0zM2 5h1v1H2zM9 5h1v1H9zM0 6h1v1H0zM3 6h1v1H3zM6 6h1v1H6zM9 6h1v1H9zM0 7h1v1H0zM4 7h2v1H4zM9 7h1v1H9zM1 8h1v1H1zM8 8h1v1H8zM2 9h6v1H2z'/%3E%3C/svg%3E"); }
+.bo-card__px--claw { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h2v1H4zM4 1h2v1H4zM4 2h2v1H4zM2 3h6v1H2zM1 4h1v1H1zM8 4h1v1H8zM1 5h1v1H1zM8 5h1v1H8zM0 6h1v1H0zM9 6h1v1H9zM3 8h4v1H3zM2 9h6v1H2z'/%3E%3C/svg%3E"); }
+.bo-card__px--boxing { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1H2zM1 1h8v1H1zM0 2h10v1H0zM0 3h4v1H0zM6 3h4v1H6zM0 4h10v1H0zM0 5h10v1H0zM1 6h8v1H1zM2 7h6v1H2zM3 8h4v1H3zM3 9h4v1H3z'/%3E%3C/svg%3E"); }
+.bo-card__px--retro { --px: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h10v1H0zM0 1h1v1H0zM9 1h1v1H9zM0 2h1v1H0zM2 2h2v1H2zM6 2h2v1H6zM9 2h1v1H9zM0 3h1v1H0zM2 3h2v1H2zM6 3h2v1H6zM9 3h1v1H9zM0 4h1v1H0zM9 4h1v1H9zM0 5h10v1H0zM0 6h1v1H0zM2 6h1v1H2zM7 6h1v1H7zM9 6h1v1H9zM0 7h10v1H0zM0 8h1v1H0zM3 8h2v1H3zM7 8h1v1H7zM9 8h1v1H9zM0 9h10v1H0z'/%3E%3C/svg%3E"); }
+
+.bo-card:hover .bo-card__px { opacity: 1; transform: translateY(-6px) scale(1.15); color: var(--bo-neon-pink); background: var(--bo-neon-pink); }
+
+/* ==========================================================================
+   5. PREUS
+   ========================================================================== */
+
+.bo-prices { padding: clamp(6rem, 14vh, 9rem) clamp(1.25rem, 4vw, 4rem) clamp(4rem, 10vh, 7rem); }
+
+.bo-prices__cols { display: grid; gap: 3rem; }
+
+@media (min-width: 900px) {
+  .bo-prices__cols { grid-template-columns: 1fr 1fr; }
+}
+
+.bo-pricelist h3 {
+  margin: 0 0 1rem;
+  font-family: var(--bo-px);
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.bo-pricelist ul { margin: 0; padding: 0; list-style: none; }
+
+.bo-pricelist li {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  padding: .9rem 0;
+  border-bottom: 1px solid rgba(22, 17, 43, .12);
+}
+
+/* Dotted leader between label and price */
+.bo-pricelist li i { flex: 1; border-bottom: 2px dotted rgba(22, 17, 43, .3); transform: translateY(-.3em); }
+.bo-pricelist li b { font-family: var(--bo-px); font-size: 1.3rem; font-weight: 600; letter-spacing: 0; }
+
+.bo-more { margin: 2.5rem 0 0; text-align: center; }
+.bo-more a { color: var(--bo-ink); font-family: var(--bo-px); font-size: 1.2rem; letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: .3em; }
+.bo-more a:hover { color: var(--bo-neon-pink); }
+
+/* ==========================================================================
+   6. GALERIA — nested frames that open with the scroll (--g: 0 → 1)
+   ========================================================================== */
+
+.bo-gallery { position: relative; height: 260vh; }
+
+.bo-gallery__stick {
+  --g: 0;
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.bo-gallery__stick .bo-mark { position: absolute; z-index: 5; top: calc(var(--cd-bar-h, 5rem) + .5rem); left: 0; right: 0; }
+
+.bo-frames { position: relative; width: 100%; height: 100%; }
+
+.bo-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  overflow: hidden;
+  background: #0E0A24;
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .5);
+  /* Outer frames start small and grow to fill; inner ones stay framed. */
+  width: calc((90vw - var(--i) * 18vw) * (.45 + var(--g) * .55));
+  height: calc((80vh - var(--i) * 15vh) * (.45 + var(--g) * .55));
+  transform: translate(-50%, -50%);
+}
+
+.bo-frame:nth-child(2) { background: #1E1550; }
+.bo-frame:nth-child(3) { background: #2A1C6B; }
+.bo-frame:nth-child(4) { background: #3A2690; }
+
+.bo-frame img {
+  width: min(320px, 50%);
+  height: auto;
+  opacity: calc(.25 + var(--g) * .75);
+  image-rendering: pixelated;
+}
+
+.bo-gallery__pending { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); }
+
+/* ==========================================================================
+   7. VIP booking
+   ========================================================================== */
+
+.bo-vip {
+  padding: clamp(5rem, 12vh, 8rem) clamp(1.25rem, 4vw, 4rem) clamp(6rem, 14vh, 9rem);
+  background: #0E0A24;
+  color: #fff;
+}
+
+.bo-sechead--light { border-color: rgba(255, 255, 255, .15); }
+.bo-sechead--light p { color: rgba(255, 255, 255, .65); }
+
+.bo-vip__form { display: grid; gap: 2rem; }
+
+@media (min-width: 1000px) {
+  .bo-vip__form { grid-template-columns: 1.1fr 1.2fr .9fr; align-items: start; }
+}
+
+.bo-lanes { display: grid; gap: 1rem; margin: 0; padding: 0; border: 0; }
+.bo-lanes legend,
+.bo-field > span {
+  display: block;
+  margin-bottom: .8rem;
+  color: rgba(255, 255, 255, .6);
+  font-family: var(--bo-px);
+  font-size: .95rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.bo-lane { cursor: pointer; }
+.bo-lane input,
+.bo-slots input { position: absolute; opacity: 0; pointer-events: none; }
+
+.bo-lane > span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .4rem 1.2rem;
+  padding: 1.1rem 1.25rem;
+  border: 2px solid rgba(255, 255, 255, .2);
+  color: rgba(255, 255, 255, .7);
+  font-size: .85rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.bo-lane b { grid-row: span 2; font-family: var(--bo-px); font-size: 2rem; font-weight: 700; color: #fff; }
+
+/* Mini lane drawing: a wooden strip with pins at the end. */
+.bo-lane__art {
+  height: 14px;
+  background:
+    radial-gradient(circle, #fff 0 2px, transparent 2.5px) right 4px center / 8px 8px repeat-y,
+    linear-gradient(90deg, #C98E4A, #E8B06C);
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, .25);
+}
+
+.bo-lane input:checked + span { border-color: var(--bo-neon-pink); background: rgba(255, 79, 183, .1); }
+.bo-lane input:focus-visible + span { outline: 2px solid var(--bo-neon-blue); outline-offset: 2px; }
+
+.bo-vip__fields { display: grid; gap: 1.75rem; }
+
+.bo-field input[type="date"] {
+  width: 100%;
+  padding: .8em 1em;
+  border: 2px solid rgba(255, 255, 255, .25);
+  background: transparent;
+  color: #fff;
+  font-family: var(--bo-px);
+  font-size: 1.1rem;
+  color-scheme: dark;
+}
+
+.bo-field input[type="date"]:focus { border-color: var(--bo-neon-blue); outline: none; }
+
+.bo-slots { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bo-slots label { cursor: pointer; }
+
+.bo-slots b {
+  display: inline-block;
+  padding: .55em .9em;
+  border: 2px solid rgba(255, 255, 255, .25);
+  font-family: var(--bo-px);
+  font-weight: 500;
+  transition: background-color .2s steps(2), color .2s steps(2), border-color .2s;
+}
+
+.bo-slots input:checked + b { background: #fff; border-color: #fff; color: var(--bo-ink); }
+.bo-slots input:focus-visible + b { outline: 2px solid var(--bo-neon-blue); outline-offset: 2px; }
+
+.bo-stepper { display: inline-flex; align-items: center; gap: 1.25rem; }
+
+.bo-stepper button {
+  width: 46px;
+  height: 46px;
+  border: 2px solid rgba(255, 255, 255, .3);
+  background: transparent;
+  color: #fff;
+  font-family: var(--bo-px);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.bo-stepper button:hover { background: #fff; color: var(--bo-ink); }
+.bo-stepper output { min-width: 2ch; font-family: var(--bo-px); font-size: 2.4rem; font-weight: 700; text-align: center; }
+
+.bo-check { display: flex; align-items: center; gap: .8rem; cursor: pointer; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; }
+.bo-check input { width: 22px; height: 22px; accent-color: var(--bo-neon-pink); }
+
+.bo-vip__sum {
+  padding: 1.75rem;
+  background: #fff;
+  color: var(--bo-ink);
+  box-shadow: 8px 8px 0 var(--bo-neon-pink);
+}
+
+.bo-vip__label { margin: 0 0 .75rem; color: var(--bo-ink-60); font-family: var(--bo-px); letter-spacing: .1em; text-transform: uppercase; }
+.bo-vip__line { margin: 0; font-family: var(--bo-px); font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.bo-vip__day { margin: .5rem 0 1.5rem; color: var(--bo-ink-60); text-transform: capitalize; }
+.bo-vip__sum .bo-btn { width: 100%; }
+.bo-vip__note { margin: 1rem 0 0; color: var(--bo-ink-60); font-size: .75rem; }
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-js .cd-bo [data-cd-reveal] { opacity: 1; transform: none; transition: none; }
+  .bo-big__line { filter: none; opacity: 1; transform: none; }
+  .bo-big__tile i, .bo-hero__down { animation: none; }
+  .bo-gallery { height: auto; }
+  .bo-gallery__stick { position: relative; --g: 1; }
+}

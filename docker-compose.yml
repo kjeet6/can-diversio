@@ -1,0 +1,84 @@
+name: ${COMPOSE_PROJECT_NAME}
+
+services:
+  mysql:
+    image: ${MYSQL_IMAGE}
+    container_name: ${MYSQL_CONTAINER_NAME}
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - can_diversio
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  prestashop:
+    image: ${PRESTASHOP_IMAGE}
+    container_name: ${PRESTASHOP_CONTAINER_NAME}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_SERVER: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWD: ${MYSQL_PASSWORD}
+      DB_PREFIX: ${DB_PREFIX}
+      PS_INSTALL_AUTO: ${PS_INSTALL_AUTO}
+      PS_ERASE_DB: 0
+      PS_DEV_MODE: ${PS_DEV_MODE}
+      PS_DOMAIN: ${PS_DOMAIN}
+      PS_HANDLE_DYNAMIC_DOMAIN: 0
+      PS_LANGUAGE: ${PS_LANGUAGE}
+      PS_COUNTRY: ${PS_COUNTRY}
+      PS_ALL_LANGUAGES: 0
+      PS_ENABLE_SSL: 0
+      PS_FOLDER_ADMIN: ${PS_FOLDER_ADMIN}
+      ADMIN_MAIL: ${ADMIN_MAIL}
+      ADMIN_PASSWD: ${ADMIN_PASSWD}
+      SHOP_NAME: ${SHOP_NAME}
+    ports:
+      - "${PRESTASHOP_PORT}:80"
+    volumes:
+      - ./prestashop:/var/www/html
+      - ./docker/prestashop/post-install:/tmp/post-install-scripts:ro
+    networks:
+      - can_diversio
+
+  phpmyadmin:
+    image: ${PHPMYADMIN_IMAGE}
+    container_name: ${PHPMYADMIN_CONTAINER_NAME}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: ${MYSQL_USER}
+      PMA_PASSWORD: ${MYSQL_PASSWORD}
+      UPLOAD_LIMIT: 128M
+    ports:
+      - "${PHPMYADMIN_PORT}:80"
+    networks:
+      - can_diversio
+
+volumes:
+  mysql_data:
+    name: ${MYSQL_VOLUME_NAME}
+
+networks:
+  can_diversio:
+    name: ${DOCKER_NETWORK_NAME}
+    driver: bridge

@@ -1,0 +1,525 @@
+/* ==========================================================================
+   Can Diversió — inner pages (Qui som, Planeta Màgic, Contacte)
+   Loaded only on the `cms` and `contact` controllers (see config/theme.yml).
+
+   Everything is scoped under .cd-page so nothing here can collide with the
+   home page layer in cd-home.css. Tokens and .cd-btn come from cd-global.css.
+   Only transform / opacity are animated.
+   ========================================================================== */
+
+.cd-page {
+  color: var(--cd-ink);
+}
+
+.cd-page h1,
+.cd-page h2,
+.cd-page h3 {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.cd-page .cd-wrap {
+  width: min(1240px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .cd-page .cd-wrap { width: min(1240px, 100% - 5rem); }
+}
+
+.cd-page .cd-eyebrow {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.cd-page .cd-lead {
+  max-width: 52ch;
+  margin: 1.4rem 0 0;
+  font-size: var(--cd-fs-lead);
+  line-height: 1.65;
+}
+
+.cd-page .cd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .85rem;
+  margin-top: 2.2rem;
+}
+
+/* --- reveal primitives (driven by cd-pages.js) ---------------------------- */
+
+.cd-js .cd-page [data-cd-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity .75s var(--cd-ease) var(--cd-d, 0s),
+    transform .75s var(--cd-ease) var(--cd-d, 0s);
+}
+
+.cd-js .cd-page [data-cd-reveal].is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   Page header
+   ========================================================================== */
+
+.cd-page__hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(360px, 56vh, 620px);
+  padding: clamp(3rem, 8vh, 6rem) 0 clamp(2.5rem, 6vh, 4rem);
+  overflow: hidden;
+  background: var(--cd-navy);
+  color: #fff;
+  isolation: isolate;
+}
+
+.cd-page__hero-photo,
+.cd-page__hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cd-page__hero-photo img {
+  transform: scale(1.04);
+  filter: saturate(1.08);
+}
+
+.cd-page__hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, rgba(7, 47, 82, .92) 0%, rgba(7, 47, 82, .62) 55%, rgba(7, 47, 82, .4) 100%),
+    linear-gradient(115deg, rgba(10, 93, 155, .48), rgba(138, 79, 190, .3));
+}
+
+.cd-page__hero .cd-wrap { position: relative; z-index: 2; }
+
+.cd-page__hero h1 {
+  font-size: clamp(2.4rem, 7vw, 5rem);
+  text-shadow: 0 2px 26px rgba(7, 47, 82, .45);
+}
+
+.cd-page__hero .cd-eyebrow { color: var(--cd-yellow); }
+
+.cd-page__hero-sub {
+  max-width: 44ch;
+  margin: 1.25rem 0 0;
+  color: rgba(255, 255, 255, .92);
+  font-size: var(--cd-fs-lead);
+  line-height: 1.55;
+  text-shadow: 0 1px 14px rgba(7, 47, 82, .5);
+}
+
+/* ==========================================================================
+   Generic sections
+   ========================================================================== */
+
+.cd-page__section {
+  padding-block: clamp(3.5rem, 9vh, 7rem);
+}
+
+.cd-page__section--cream { background: var(--cd-cream); }
+.cd-page__section--white { background: #fff; }
+
+.cd-page__section--navy {
+  background: var(--cd-navy);
+  color: rgba(255, 255, 255, .82);
+}
+
+.cd-page__section--navy h2 { color: #fff; }
+.cd-page__section--navy .cd-eyebrow { color: var(--cd-yellow); }
+.cd-page__section--navy .cd-lead { color: rgba(255, 255, 255, .78); }
+
+.cd-page__section h2 { font-size: var(--cd-fs-h2); }
+
+/* Two-column text + media */
+.cd-split {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+@media (min-width: 992px) {
+  .cd-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cd-split--flip > :first-child { order: 2; }
+}
+
+.cd-figure {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--cd-radius-lg);
+  background: rgba(7, 47, 82, .06);
+}
+
+.cd-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cd-figure--wide { aspect-ratio: 16 / 10; }
+.cd-figure--tall { aspect-ratio: 3 / 4; }
+
+/* ==========================================================================
+   Value / fact cards
+   ========================================================================== */
+
+.cd-cards {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin: 2.5rem 0 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  list-style: none;
+}
+
+.cd-card {
+  padding: 1.6rem 1.5rem;
+  border: 1px solid rgba(7, 47, 82, .12);
+  border-radius: var(--cd-radius);
+  background: #fff;
+}
+
+.cd-page__section--navy .cd-card {
+  border-color: rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .05);
+}
+
+.cd-card__icon {
+  display: block;
+  margin-bottom: .75rem;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.cd-card h3 {
+  font-size: 1.15rem;
+  letter-spacing: -.02em;
+}
+
+.cd-card p {
+  margin: .5rem 0 0;
+  color: var(--cd-ink-60);
+  font-size: .95rem;
+  line-height: 1.55;
+}
+
+.cd-page__section--navy .cd-card p { color: rgba(255, 255, 255, .72); }
+
+/* ==========================================================================
+   Photo strip
+   ========================================================================== */
+
+.cd-strip {
+  display: grid;
+  gap: clamp(.75rem, 1.6vw, 1.15rem);
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .cd-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.cd-strip figure {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--cd-radius);
+  aspect-ratio: 3 / 4;
+  background: rgba(7, 47, 82, .06);
+}
+
+.cd-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .7s var(--cd-ease);
+}
+
+.cd-strip figure:hover img { transform: scale(1.05); }
+
+.cd-strip figcaption {
+  position: absolute;
+  right: .85rem;
+  bottom: .85rem;
+  left: .85rem;
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 700;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .85);
+}
+
+/* ==========================================================================
+   Vertical video card (reuses the 9:16 park footage at native size)
+   ========================================================================== */
+
+.cd-videocard {
+  position: relative;
+  width: min(320px, 100%);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--cd-radius-lg);
+  aspect-ratio: 9 / 16;
+  background: rgba(7, 47, 82, .08);
+  box-shadow: 0 28px 60px -26px rgba(7, 47, 82, .6);
+}
+
+.cd-videocard video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   Contact page
+   ========================================================================== */
+
+.cd-contact-grid {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .cd-contact-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+}
+
+/* The contactform module renders inside here; give it a card and let its own
+   markup keep working untouched. */
+.cd-contact-form {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid rgba(7, 47, 82, .12);
+  border-radius: var(--cd-radius-lg);
+  background: #fff;
+  box-shadow: 0 24px 60px -40px rgba(7, 47, 82, .55);
+}
+
+.cd-contact-form .page-header,
+.cd-contact-form .page-content--contact > h1 { display: none; }
+
+.cd-contact-aside {
+  display: grid;
+  gap: 1rem;
+}
+
+.cd-contact-aside__block {
+  padding: 1.5rem;
+  border-radius: var(--cd-radius);
+  background: var(--cd-cream);
+}
+
+.cd-contact-aside__block h2 {
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.cd-contact-aside__block p,
+.cd-contact-aside__block ul {
+  margin: .85rem 0 0;
+  color: var(--cd-ink-60);
+  font-size: .95rem;
+  line-height: 1.6;
+}
+
+.cd-contact-aside__block ul { padding: 0; list-style: none; }
+.cd-contact-aside__block li + li { margin-top: .5rem; }
+
+.cd-contact-aside__block a { color: var(--cd-blue-600); font-weight: 700; }
+
+/* Quick activity chooser, shared by the contact page and Planeta Màgic */
+.cd-chooser {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  list-style: none;
+}
+
+.cd-chooser a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  height: 100%;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid rgba(7, 47, 82, .14);
+  border-radius: var(--cd-radius);
+  background: #fff;
+  color: var(--cd-navy);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .25s var(--cd-ease), box-shadow .25s var(--cd-ease),
+    border-color .25s var(--cd-ease);
+}
+
+.cd-chooser a:hover,
+.cd-chooser a:focus-visible {
+  border-color: var(--cd-blue-400);
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px -18px rgba(7, 47, 82, .55);
+}
+
+.cd-chooser a:focus-visible { outline: 3px solid var(--cd-blue-500); outline-offset: 3px; }
+
+.cd-chooser__emoji { font-size: 1.4rem; line-height: 1; }
+
+/* ==========================================================================
+   Closing booking band
+   ========================================================================== */
+
+.cd-page__cta {
+  padding-block: clamp(4rem, 11vh, 8rem);
+  background:
+    radial-gradient(90% 80% at 50% 0%, rgba(33, 150, 227, .2), transparent 62%),
+    var(--cd-cream);
+  text-align: center;
+}
+
+.cd-page__cta h2 { font-size: clamp(2rem, 5.4vw, 3.6rem); }
+.cd-page__cta .cd-lead { margin-inline: auto; }
+.cd-page__cta .cd-actions { justify-content: center; }
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-js .cd-page [data-cd-reveal],
+  .cd-js .cd-page [data-cd-reveal].is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .cd-strip img,
+  .cd-chooser a { transition: none; }
+  .cd-strip figure:hover img { transform: none; }
+}
+
+
+/* ==========================================================================
+   Contacte — #XARXES SOCIALS (modelled on moblinks.fr's #social block)
+   Markup: templates/contact.tpl · Behaviour: assets/js/cd-pages.js
+   cd-pages.js writes --sp (0 → 1 while the section crosses the screen) and
+   adds .is-in to each background line as it comes into view.
+   ========================================================================== */
+
+.cs-social {
+  --sp: 0;
+  display: grid;
+  padding: clamp(2.5rem, 6vh, 4rem) 0;
+  overflow: hidden;
+  /* Warms from #ffe6c1 to #fff2df as you scroll through, like the original. */
+  background: color-mix(in srgb, #FFE6C1 calc((1 - var(--sp)) * 100%), #FFF2DF);
+}
+
+.cs-bg,
+.cs-post { grid-area: 1 / 1; position: relative; }
+
+.cs-bg {
+  color: #FFBF00;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(3rem, 9vw, 9.5rem);
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cs-title,
+.cs-line { margin: 0; overflow: hidden; }
+
+.cs-title { color: #3DC17A; font-size: inherit; font-weight: 400; line-height: 1; }
+
+.cs-title span,
+.cs-line span {
+  display: block;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 1.2s cubic-bezier(.16, 1, .3, 1), opacity 1.2s ease;
+  transition-delay: calc(var(--k, 0) * .1s);
+}
+
+.cs-title.is-in span,
+.cs-line.is-in span { transform: none; opacity: 1; }
+
+@media (max-width: 767.98px) {
+  .cs-line:nth-of-type(n + 7) { display: none; }
+}
+
+/* The signpost, centred over the text. */
+.cs-post {
+  align-self: center;
+  width: min(32rem, 90vw);
+  margin: auto;
+}
+
+.cs-post svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.cs-post text {
+  font-family: var(--cd-font-fun);
+  font-size: 34px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.cs-post .cs-sign__sub {
+  font-family: var(--cd-font-poster);
+  font-size: 16px;
+  letter-spacing: .12em;
+  opacity: .85;
+}
+
+.cs-sign__hit { cursor: pointer; }
+.cs-sign__hit:focus-visible path { stroke: #1B0F4A; stroke-width: 6; }
+
+/* Each board hangs a little crooked; hovering its link straightens it and
+   makes it a touch bigger (the original's trsfm-trigger + trsfm pattern). */
+.cs-sign__board {
+  --base-rotation: 5deg;
+  --scale: 1.06;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(var(--base-rotation));
+  transition: transform .8s cubic-bezier(.19, 1, .22, 1);
+  filter: drop-shadow(0 8px 0 rgba(27, 15, 74, .25));
+}
+
+.cs-sign.--mail .cs-sign__board { --base-rotation: -5deg; }
+.cs-sign.--visit .cs-sign__board { --base-rotation: 3deg; }
+
+.cs-sign__hit:hover + .cs-sign__board,
+.cs-sign__hit:focus-visible + .cs-sign__board { transform: rotate(0) scale(var(--scale)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-title span, .cs-line span { transform: none; opacity: 1; transition: none; }
+  .cs-sign__board { transition: none; }
+}

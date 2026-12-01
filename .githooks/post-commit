@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+branch=$(git branch --show-current)
+
+if [ "$branch" = production ]; then
+  printf '\nPublicant Can Diversió després del commit a production...\n'
+  python3 "$root/tools/publish-production.py" || {
+    printf '\nEl commit s’ha fet, però la publicació ha fallat. Executa la tasca de VS Code «Can Diversió: publicar production» per tornar-ho a provar.\n' >&2
+    exit 1
+  }
+fi

@@ -1,0 +1,1759 @@
+/* ==========================================================================
+   Can Diversió — PARC INFANTIL (cms page 7)
+   Markup: templates/cms/page-7.tpl · Behaviour: assets/js/cd-parc.js
+   Everything is scoped to .cd-parc, so this file is inert on other pages.
+
+   cd-parc.js only writes custom properties (--p on the intro, per-card
+   transforms on the review deck) and toggles a few state classes.
+   ========================================================================== */
+
+/* --- Page frame: edge to edge, header bar floats over the intro --------- */
+
+#center-column.cd-parc {
+  --pk-ink: #1B0F4A;
+  --pk-lime: #E9FF70;
+  --pk-lilac: #EEE8F7;
+  --pk-space-1: #0B1240;
+  --pk-space-2: #2A1468;
+  --pk-space-3: #6B3FB0;
+
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  overflow-x: clip;
+  color: var(--pk-ink);
+}
+
+.cd-parc .page-content { gap: 0; padding: 0; }
+
+/* The header bar floats over this page's full-bleed scenes (its tone is
+   handled site-wide by cd-nav.js), so no top padding here. */
+body#cms.cms-id-7 main { padding-top: 0; }
+
+.pk-defs { position: absolute; }
+
+/* Cross-document view transition from the home's cloud warp (cd-home.css). */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .45s; }
+
+/* Lenis (smooth scroll) recommended base styles. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Reveals on this page (driven by cd-parc.js): rise + un-blur. */
+.cd-js .cd-parc [data-cd-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 40px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 1s var(--cd-ease) var(--cd-d, 0s),
+    transform 1s cubic-bezier(.2, .8, .2, 1) var(--cd-d, 0s),
+    filter .9s ease var(--cd-d, 0s);
+}
+
+.cd-js .cd-parc [data-cd-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-js .cd-parc [data-cd-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
+}
+
+.pk-wrap {
+  width: min(1240px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .pk-wrap { width: min(1240px, 100% - 6rem); }
+}
+
+/* --- Shared type & buttons ------------------------------------------------ */
+
+.pk-kicker {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--pk-lime);
+  font-family: var(--cd-font-poster);
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pk-kicker--dark { color: var(--cd-purple); }
+
+.pk-h2 {
+  margin: 0 0 1.25rem;
+  color: var(--pk-ink);
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  font-weight: 400;
+  line-height: .95;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+}
+
+.pk-lead {
+  max-width: 62ch;
+  margin: 0 0 3rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.pk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  padding: .85em 1.8em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pk-lime);
+  color: var(--pk-ink);
+  font-size: .95rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(27, 15, 74, .25);
+  transition: transform .2s var(--cd-ease), box-shadow .2s var(--cd-ease), background-color .2s ease;
+}
+
+.pk-btn:hover,
+.pk-btn:focus-visible {
+  color: var(--pk-ink);
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 rgba(27, 15, 74, .25);
+}
+
+.pk-btn:focus-visible { outline: 3px solid var(--cd-purple); outline-offset: 3px; }
+.pk-btn--block { width: 100%; }
+
+.pk-pending {
+  display: inline-block;
+  padding: .2em .6em;
+  border: 1px dashed currentColor;
+  border-radius: 6px;
+  color: #B4428F;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  vertical-align: middle;
+}
+
+.pk-pending--light { color: #F7C6E8; }
+
+/* The die-cut 3D wordmark treatment shared by the big titles. */
+.pk-title span,
+.pk-pack__word span {
+  display: block;
+  paint-order: stroke fill;
+}
+
+/* ==========================================================================
+   1. INTRO — clouds part on scroll
+   ========================================================================== */
+
+.pk-intro {
+  --p: 0;
+  position: relative;
+  height: 260vh;
+}
+
+.pk-intro__stick {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  /* Static star dust under the twinkling canvas: stars are there on the very
+     first paint (and match the home's cloud warp, cd-home.css). */
+  background:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff 50%, transparent 51%) 0 0 / 420px 300px,
+    radial-gradient(1px 1px at 28% 9%, #fff 50%, transparent 51%) 0 0 / 420px 300px,
+    radial-gradient(1.6px 1.6px at 47% 22%, #fff 50%, transparent 51%) 0 0 / 420px 300px,
+    radial-gradient(1px 1px at 63% 12%, #fff 50%, transparent 51%) 0 0 / 420px 300px,
+    radial-gradient(1.4px 1.4px at 78% 28%, #fff 50%, transparent 51%) 0 0 / 420px 300px,
+    radial-gradient(1px 1px at 91% 8%, #fff 50%, transparent 51%) 0 0 / 420px 300px,
+    radial-gradient(60% 50% at 20% 25%, rgba(138, 79, 190, .55), transparent 70%),
+    radial-gradient(55% 45% at 85% 30%, rgba(33, 150, 227, .45), transparent 70%),
+    linear-gradient(180deg, var(--pk-space-1) 0%, var(--pk-space-2) 50%, var(--pk-space-3) 100%);
+}
+
+.pk-stars {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pk-moon {
+  position: absolute;
+  z-index: -1;
+  top: 12%;
+  right: 12%;
+  width: clamp(70px, 9vw, 140px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 62% 60%, rgba(120, 90, 160, .35) 0 9%, transparent 10%),
+    radial-gradient(circle at 36% 70%, rgba(120, 90, 160, .3) 0 6%, transparent 7%),
+    radial-gradient(circle at 34% 30%, #FFFFFF, #E6DAFF 55%, #A98FD8 100%);
+  box-shadow: 0 0 60px rgba(214, 196, 255, .6);
+  transform: translateY(calc(var(--p) * -18vh));
+}
+
+.pk-intro__copy {
+  position: relative;
+  z-index: 1;
+  padding: 0 1rem;
+  text-align: center;
+  opacity: clamp(0, (var(--p) - .18) * 4, 1);
+  transform: scale(calc(.82 + min(var(--p), .5) * .36));
+}
+
+.pk-intro__copy .pk-kicker { color: #fff; }
+
+.pk-title {
+  margin: 0;
+  color: #9EDBFF;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2.8rem, 9vw, 8.5rem);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.pk-title span {
+  -webkit-text-stroke: .1em #000;
+  text-shadow: 0 .03em 0 #000, 0 .06em 0 #000, 0 .09em 0 #000;
+  filter:
+    drop-shadow(.04em 0 0 #fff) drop-shadow(-.04em 0 0 #fff)
+    drop-shadow(0 .04em 0 #fff) drop-shadow(0 -.04em 0 #fff)
+    drop-shadow(0 .14em .12em rgba(10, 4, 40, .45));
+}
+
+.pk-title span + span {
+  color: var(--pk-lime);
+  font-size: .62em;
+  transform: rotate(-3deg);
+}
+
+.pk-intro__sub {
+  margin: 1.5rem 0 0;
+  color: #fff;
+  font-size: clamp(1.05rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+}
+
+/* --- Night traffic: shooting stars, rockets, UFOs ------------------------ */
+
+.pk-flyers { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
+
+.pk-shoot {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: clamp(90px, 12vw, 180px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0));
+  filter: drop-shadow(0 0 6px #fff);
+  opacity: 0;
+  rotate: -28deg;
+  animation: pk-shoot 9s ease-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes pk-shoot {
+  0%   { opacity: 0; transform: translateX(0); }
+  2%   { opacity: 1; }
+  9%   { opacity: 0; transform: translateX(-38vw); }
+  100% { opacity: 0; transform: translateX(-38vw); }
+}
+
+.pk-fly {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 8px 10px rgba(5, 5, 30, .45));
+}
+
+.pk-fly--rocket-a { top: 70%; left: -8%; width: clamp(28px, 2.6vw, 44px); height: auto; animation: pk-rocket-a 13s linear infinite; }
+.pk-fly--rocket-b { top: 20%; left: 108%; width: clamp(20px, 1.8vw, 30px); height: auto; animation: pk-rocket-b 19s linear -7s infinite; }
+.pk-fly--ufo-a    { top: 30%; left: -12%; width: clamp(70px, 7vw, 120px); height: auto; animation: pk-ufo-a 16s ease-in-out -2s infinite; }
+.pk-fly--ufo-b    { top: 52%; left: 110%; width: clamp(40px, 4vw, 70px); height: auto; opacity: .85; animation: pk-ufo-b 22s ease-in-out -10s infinite; }
+
+@keyframes pk-rocket-a {
+  from { transform: translate(0, 0) rotate(52deg); }
+  to   { transform: translate(125vw, -75vh) rotate(52deg); }
+}
+
+@keyframes pk-rocket-b {
+  from { transform: translate(0, 0) rotate(-118deg); }
+  to   { transform: translate(-125vw, 40vh) rotate(-118deg); }
+}
+
+@keyframes pk-ufo-a {
+  0%   { transform: translate(0, 0) rotate(-6deg); }
+  25%  { transform: translate(35vw, -6vh) rotate(6deg); }
+  50%  { transform: translate(70vw, 4vh) rotate(-6deg); }
+  75%  { transform: translate(100vw, -4vh) rotate(6deg); }
+  100% { transform: translate(130vw, 0) rotate(-6deg); }
+}
+
+@keyframes pk-ufo-b {
+  0%   { transform: translate(0, 0) rotate(8deg); }
+  50%  { transform: translate(-65vw, -8vh) rotate(-8deg); }
+  100% { transform: translate(-130vw, 0) rotate(8deg); }
+}
+
+/* Clouds: fluffy lobes from stacked radial gradients. They start covering the
+   title and part sideways as --p goes 0 → 1. */
+.pk-clouds {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pk-cloud {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(28vw * var(--s));
+  aspect-ratio: 2.1;
+  background:
+    radial-gradient(closest-side at 30% 62%, #fff 0 92%, transparent),
+    radial-gradient(closest-side at 52% 42%, #fff 0 92%, transparent),
+    radial-gradient(closest-side at 72% 60%, #fff 0 92%, transparent),
+    radial-gradient(closest-side at 50% 72%, #F1EAFF 0 92%, transparent);
+  background-size: 52% 80%, 56% 92%, 50% 78%, 90% 60%;
+  background-position: 6% 70%, 46% 10%, 92% 64%, 50% 100%;
+  background-repeat: no-repeat;
+  filter: blur(6px) drop-shadow(0 18px 24px rgba(60, 30, 120, .35));
+  opacity: clamp(0, 1.35 - var(--p) * 1.6, 1);
+  transform:
+    translate3d(calc(var(--side) * var(--p) * 75vw * var(--d)), calc(var(--p) * -14vh), 0)
+    scale(calc(1 + var(--p) * .7));
+  will-change: transform, opacity;
+}
+
+.pk-hint {
+  position: absolute;
+  z-index: 3;
+  bottom: 2.25rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  color: var(--pk-space-2);
+  font-family: var(--cd-font-poster);
+  letter-spacing: .12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  opacity: clamp(0, 1 - var(--p) * 6, 1);
+  transform: translateX(-50%);
+}
+
+.pk-hint i {
+  width: 22px;
+  height: 36px;
+  border: 3px solid currentColor;
+  border-radius: 12px;
+  position: relative;
+}
+
+.pk-hint i::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 4px;
+  height: 7px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: pk-wheel 1.4s ease-in-out infinite;
+}
+
+@keyframes pk-wheel {
+  0%   { transform: translateY(0); opacity: 1; }
+  80%  { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+/* ==========================================================================
+   2. ESCENA — the candy planet, in layers
+   A tall rail with a sticky stage. cd-parc.js writes on .pk-scene__stick:
+     --mx/--my  pointer (−1 → 1, eased)     --q  dolly-in progress (0 → 1)
+     --e        exit: clouds rising (0 → 1)
+   Each .pk-l reads its own --depth, so near layers move more.
+   ========================================================================== */
+
+.pk-scene {
+  position: relative;
+  height: 240vh;
+}
+
+.pk-scene__stick {
+  --mx: 0;
+  --my: 0;
+  --q: 0;
+  --e: 0;
+  /* Where the brick road ends, measured from the bottom: the land SVGs are a
+     1600×900 viewBox sliced to cover, so 300 units ≡ max(18.75vw, 33.3vh). */
+  --road-top: max(18.75vw, 33.33svh);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #6B3FB0 0%, #9C6FD6 34%, #E8CFF8 58%, #F6E6FB 66%);
+}
+
+.pk-l {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 78%;
+  transform:
+    translate3d(calc(var(--mx) * var(--depth) * -46px),
+                calc(var(--my) * var(--depth) * -26px + var(--q) * var(--depth) * -5vh), 0)
+    scale(calc(1 + var(--q) * var(--depth) * .22));
+  will-change: transform;
+}
+
+.pk-l__art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* --- L0 sky ---------------------------------------------------------------- */
+
+.pk-glow {
+  position: absolute;
+  bottom: calc(var(--road-top) - 12vh);
+  left: 50%;
+  width: 70vw;
+  height: 46vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 246, .95), rgba(255, 180, 230, .45) 45%, transparent 75%);
+  translate: -50% 0;
+  animation: pk-breathe 6s ease-in-out infinite alternate;
+}
+
+@keyframes pk-breathe { to { opacity: .75; scale: 1.06; } }
+
+.pk-planet { position: absolute; border-radius: 50%; }
+
+.pk-planet--ring {
+  top: 12%;
+  left: 9%;
+  width: clamp(70px, 8vw, 130px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 30%, #FFC4EC, #F25FC6 50%, #9C1E7A 100%);
+  box-shadow: 0 0 60px rgba(242, 95, 198, .5);
+  animation: pk-drift 14s ease-in-out infinite alternate;
+}
+
+.pk-planet--ring::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 190%;
+  height: 44%;
+  border: clamp(4px, .5vw, 8px) solid rgba(233, 255, 112, .9);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-16deg);
+  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+}
+
+.pk-planet--small {
+  top: 20%;
+  right: 22%;
+  width: clamp(30px, 3vw, 54px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 30%, #F6FFB8, #C9EE3F 55%, #7DA312 100%);
+  box-shadow: 0 0 34px rgba(201, 238, 63, .55);
+  animation: pk-drift 10s ease-in-out -3s infinite alternate;
+}
+
+.pk-planet--far {
+  top: 8%;
+  left: 58%;
+  width: clamp(14px, 1.4vw, 24px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 30%, #fff, #B8E6FF 60%, #2196E3);
+  box-shadow: 0 0 20px rgba(184, 230, 255, .8);
+}
+
+@keyframes pk-drift { to { translate: 0 -14px; } }
+
+.pk-haze {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: calc(var(--road-top) + 2vh);
+  left: 0;
+  height: 22vh;
+  background: linear-gradient(180deg, transparent, rgba(255, 236, 252, .7) 55%, transparent);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* --- L2 cotton-candy forest ---------------------------------------------- */
+
+.pk-trees { position: absolute; inset: 0; pointer-events: none; }
+
+.pk-tree {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(9vw * var(--s));
+  height: calc(19vw * var(--s));
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  animation: pk-sway 7s ease-in-out infinite alternate;
+}
+
+.pk-tree:nth-child(2n) { animation-duration: 9s; animation-delay: -3s; }
+
+@keyframes pk-sway {
+  from { rotate: -1.5deg; }
+  to   { rotate: 1.5deg; }
+}
+
+.pk-tree::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 6%;
+  height: 56%;
+  margin-left: -3%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #fff, #D9CDEF);
+}
+
+/* Fluffy crown: four overlapping puffs, lit from the top-left. */
+.pk-tree::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -8%;
+  width: 116%;
+  aspect-ratio: 1.05;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .85), transparent 22%),
+    radial-gradient(circle at 34% 44%, var(--c) 0 34%, transparent 35%),
+    radial-gradient(circle at 66% 40%, var(--c) 0 32%, transparent 33%),
+    radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--c) 80%, #fff) 0 30%, transparent 31%),
+    radial-gradient(circle at 52% 60%, color-mix(in srgb, var(--c) 78%, #6B3FB0) 0 36%, transparent 37%);
+  filter: blur(2px) drop-shadow(0 12px 18px rgba(107, 63, 176, .35));
+}
+
+/* --- L3 runway + launch pad ------------------------------------------------- */
+
+.pk-runway {
+  fill: #FFF6C2;
+  opacity: .35;
+  filter: drop-shadow(0 0 6px #FFE27A);
+  animation: pk-runway 1.8s linear infinite;
+  animation-delay: calc(var(--i) * -.2s);
+}
+
+@keyframes pk-runway {
+  0%, 70%, 100% { opacity: .3; }
+  80%           { opacity: 1; }
+}
+
+.pk-pad {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--road-top) - .5em);
+  left: 50%;
+  width: 1em;
+  height: 2em;
+  font-size: clamp(56px, 6.5vw, 104px);
+  translate: -50% 0;
+}
+
+.pk-pad__glow {
+  position: absolute;
+  bottom: -.6em;
+  left: 50%;
+  width: 3.6em;
+  height: 1em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(233, 255, 112, .6), transparent);
+  translate: -50% 0;
+  animation: pk-breathe 2.4s ease-in-out infinite alternate;
+}
+
+.pk-pad__base {
+  position: absolute;
+  bottom: -.35em;
+  left: 50%;
+  width: 2.6em;
+  height: .55em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #C9B6EC, #6B4AA8 70%);
+  box-shadow: 0 .1em .2em rgba(40, 15, 90, .4);
+  translate: -50% 0;
+}
+
+.pk-pad__tower {
+  position: absolute;
+  bottom: 0;
+  left: -.9em;
+  width: .42em;
+  height: 2.4em;
+  border-radius: .08em;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 .1em, rgba(255, 255, 255, .55) .1em .13em),
+    repeating-linear-gradient(-45deg, transparent 0 .1em, rgba(255, 255, 255, .55) .1em .13em),
+    linear-gradient(90deg, #8A4FBE, #5B2D8C);
+  box-shadow: inset 0 0 0 .04em #E2C9FF;
+}
+
+.pk-pad__tower::after {
+  content: "";
+  position: absolute;
+  top: .3em;
+  left: 100%;
+  width: .5em;
+  height: .06em;
+  background: #E2C9FF;
+}
+
+/* The cycle (12 s), on repeat:
+   0–20%   lift-off and away
+   20–26%  pad empty
+   26–56%  the crew carries a new rocket in, lying flat
+   56–64%  stand it up on the pad
+   64–80%  crew walks off
+   88–100% countdown: the rocket shakes, the engines light — and again  */
+.pk-rocket {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1em;
+  height: 2em;
+  transform-origin: 50% 60%;
+  animation: pk-rocket 12s linear infinite;
+}
+
+.pk-rocket__body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 .08em .1em rgba(30, 10, 70, .4));
+}
+
+.pk-rocket__flame {
+  position: absolute;
+  top: 82%;
+  left: 50%;
+  width: .5em;
+  height: 1.1em;
+  opacity: 0;
+  transform-origin: 50% 0;
+  translate: -50% 0;
+  animation: pk-flame 12s linear infinite;
+}
+
+@keyframes pk-rocket {
+  0%     { transform: translate(0, 0) rotate(0); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  20%    { transform: translate(0, -130svh) rotate(0); }
+  20.01% { transform: translate(-80vw, -.3em) rotate(90deg); }
+  26%    { transform: translate(-80vw, -.3em) rotate(90deg); animation-timing-function: ease-in-out; }
+  56%    { transform: translate(0, -.3em) rotate(90deg); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  64%    { transform: translate(0, 0) rotate(0); }
+  88%    { transform: translate(0, 0) rotate(0); }
+  91%    { transform: translate(-.02em, 0) rotate(-1deg); }
+  94%    { transform: translate(.02em, 0) rotate(1deg); }
+  97%    { transform: translate(-.02em, 0) rotate(-1deg); }
+  100%   { transform: translate(0, 0) rotate(0); }
+}
+
+@keyframes pk-flame {
+  0%        { opacity: 1; transform: scaleY(1); }
+  3%        { transform: scaleY(1.3); }
+  6%        { transform: scaleY(.95); }
+  9%        { transform: scaleY(1.35); }
+  19%       { opacity: 1; transform: scaleY(1.2); }
+  20%, 90%  { opacity: 0; transform: scaleY(.2); }
+  96%       { opacity: .8; transform: scaleY(.6); }
+  100%      { opacity: 1; transform: scaleY(1); }
+}
+
+/* Smoke puffs at lift-off */
+.pk-smoke {
+  position: absolute;
+  bottom: -.2em;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.pk-smoke i {
+  position: absolute;
+  width: .7em;
+  height: .7em;
+  margin: -.35em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #E2D6F5 70%);
+  opacity: 0;
+  animation: pk-smoke 12s ease-out infinite;
+}
+
+.pk-smoke i:nth-child(1) { --sx: -1.4em; --sy: -.2em; }
+.pk-smoke i:nth-child(2) { --sx: 1.4em;  --sy: -.25em; }
+.pk-smoke i:nth-child(3) { --sx: -.7em;  --sy: -.5em; }
+.pk-smoke i:nth-child(4) { --sx: .8em;   --sy: -.55em; }
+.pk-smoke i:nth-child(5) { --sx: 0;      --sy: -.3em; }
+
+@keyframes pk-smoke {
+  0%        { opacity: .95; transform: translate(0, 0) scale(.5); }
+  22%       { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(2.4); }
+  23%, 92%  { opacity: 0; transform: translate(0, 0) scale(.3); }
+  100%      { opacity: .9; transform: translate(0, 0) scale(.5); }
+}
+
+/* The crew: three helper aliens */
+.pk-crew {
+  position: absolute;
+  bottom: -.1em;
+  left: 50%;
+  display: flex;
+  gap: .05em;
+  translate: -50% 0;
+  animation: pk-crew 12s linear infinite;
+}
+
+.pk-alien {
+  width: .55em;
+  height: .76em;
+  filter: drop-shadow(0 .05em .05em rgba(30, 10, 70, .35));
+  animation: pk-walk .38s ease-in-out infinite alternate;
+}
+
+.pk-alien:nth-child(2) { animation-delay: -.19s; }
+.pk-alien:nth-child(3) { animation-delay: -.1s; }
+
+@keyframes pk-walk {
+  from { transform: translateY(0) rotate(-6deg); }
+  to   { transform: translateY(-.08em) rotate(6deg); }
+}
+
+@keyframes pk-crew {
+  0%, 26%    { transform: translateX(-80vw); animation-timing-function: ease-in-out; }
+  56%        { transform: translateX(0); }
+  64%        { transform: translateX(0); animation-timing-function: ease-in; }
+  80%, 100%  { transform: translateX(80vw); }
+}
+
+/* --- Candies + "+" hotspots ------------------------------------------------ */
+
+.pk-candies { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+.pk-candy {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  /* --w is the width at 1440px wide; scales with the viewport, floor 50%. */
+  width: clamp(calc(var(--w) * .5px), calc(var(--w) * 1vw / 14.4), calc(var(--w) * 1.15px));
+  translate: -50% -50%;
+  rotate: var(--r);
+}
+
+
+.pk-candy > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 14px 14px rgba(60, 20, 120, .35));
+}
+
+.pk-candy--drops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.pk-candy--drops > svg:nth-child(4) { grid-column: 1 / span 1; translate: 50% -30%; }
+.pk-candy--drops > svg:nth-child(5) { translate: 50% -30%; }
+
+.pk-plus {
+  position: absolute;
+  right: -10%;
+  bottom: -6%;
+  width: clamp(44px, 4vw, 60px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px dashed #fff;
+  border-radius: 50%;
+  background: rgba(74, 31, 154, .55);
+  rotate: calc(var(--r) * -1);
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(4px);
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease;
+}
+
+.pk-plus::before,
+.pk-plus::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40%;
+  height: 3px;
+  margin: -1.5px 0 0 -20%;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.pk-plus::after { transform: rotate(90deg); }
+
+/* Slow halo so the hotspots read as clickable. */
+.pk-plus {
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, .5);
+  animation: pk-ping 2.4s ease-out infinite;
+}
+
+@keyframes pk-ping {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, .55); }
+  70%  { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+.pk-plus:hover,
+.pk-plus:focus-visible {
+  background: var(--cd-purple);
+  transform: scale(1.15) rotate(90deg);
+}
+
+.pk-plus:focus-visible { outline: 3px solid var(--pk-lime); outline-offset: 3px; }
+
+
+/* Tower beacons */
+.pk-pad__tower i {
+  position: absolute;
+  left: 50%;
+  width: .1em;
+  height: .1em;
+  margin-left: -.05em;
+  border-radius: 50%;
+  background: #FF6B8A;
+  box-shadow: 0 0 .15em .05em #FF6B8A;
+  animation: pk-blink 1.2s steps(1, end) infinite;
+}
+
+.pk-pad__tower i:nth-child(1) { top: -.08em; }
+.pk-pad__tower i:nth-child(2) { top: .9em; background: #E9FF70; box-shadow: 0 0 .15em .05em #E9FF70; animation-delay: -.4s; }
+.pk-pad__tower i:nth-child(3) { top: 1.7em; animation-delay: -.8s; }
+
+@keyframes pk-blink { 50% { opacity: .15; } }
+
+/* --- L5 grass + sparkles ------------------------------------------------------ */
+
+.pk-l--grass { filter: blur(1.5px); pointer-events: none; }
+
+.pk-sparkles { position: absolute; inset: 0; pointer-events: none; }
+
+.pk-sparkles i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(#fff, #fff) center / 2px 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 6px #fff);
+  opacity: 0;
+  animation: pk-twinkle 4s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes pk-twinkle {
+  0%, 100% { opacity: 0; transform: translateY(0) scale(.4) rotate(0); }
+  50%      { opacity: 1; transform: translateY(-20px) scale(1) rotate(45deg); }
+}
+
+/* --- Exit: clouds rise and turn into the packs' sky ----------------------- */
+
+.pk-exit {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--pk-lilac);
+  transform: translate3d(0, calc((1 - var(--e)) * 118%), 0);
+  pointer-events: none;
+}
+
+.pk-cloud--exit {
+  --side: 0;
+  --p: 0;
+  --d: 0;
+  filter: blur(4px);
+  background:
+    radial-gradient(closest-side at 30% 62%, var(--pk-lilac) 0 92%, transparent),
+    radial-gradient(closest-side at 52% 42%, var(--pk-lilac) 0 92%, transparent),
+    radial-gradient(closest-side at 72% 60%, var(--pk-lilac) 0 92%, transparent),
+    radial-gradient(closest-side at 50% 72%, var(--pk-lilac) 0 92%, transparent);
+  background-size: 52% 80%, 56% 92%, 50% 78%, 90% 60%;
+  background-position: 6% 70%, 46% 10%, 92% 64%, 50% 100%;
+  background-repeat: no-repeat;
+}
+
+/* ==========================================================================
+   3. PACKS
+   ========================================================================== */
+
+.pk-packs {
+  padding: clamp(4rem, 10vh, 7rem) 0 clamp(4rem, 10vh, 7rem);
+  background: var(--pk-lilac);
+}
+
+.pk-packgrid {
+  display: grid;
+  gap: clamp(2.5rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 900px) {
+  .pk-packgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.pk-pack p { margin: .5rem 0 1.25rem; font-size: 1.05rem; line-height: 1.55; }
+
+.pk-pack__card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 1.4rem;
+  border-radius: 28px;
+  background:
+    repeating-linear-gradient(-55deg, transparent 0 46px, rgba(255, 255, 255, .28) 46px 92px),
+    var(--bg);
+  text-decoration: none;
+  isolation: isolate;
+}
+
+.pk-pack__card:focus-visible { outline: 4px solid var(--cd-purple); outline-offset: 4px; }
+
+.pk-pack__word {
+  position: relative;
+  z-index: 1;
+  color: var(--fill);
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2.2rem, 5vw, 4.6rem);
+  line-height: .92;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.pk-pack__word--sm { font-size: clamp(1.8rem, 4vw, 3.7rem); }
+
+.pk-pack__word span {
+  -webkit-text-stroke: .14em var(--ink);
+  text-shadow: .05em .06em 0 var(--ink);
+}
+
+.pk-pack__word span:nth-child(even) { color: color-mix(in srgb, var(--fill) 60%, var(--bg)); }
+
+/* Props: tucked behind the wordmark, they burst out on hover/focus — the
+   candy-explosion of the reference's "Sugar Rush" card. */
+.pk-pack__props svg {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 24%;
+  height: 34%;
+  overflow: visible;
+  opacity: 0;
+  translate: -50% -50%;
+  transform: scale(.2) rotate(0);
+  filter: drop-shadow(0 10px 12px rgba(40, 15, 90, .3));
+  pointer-events: none;
+  transition:
+    left .55s cubic-bezier(.34, 1.56, .64, 1) var(--pd),
+    top .55s cubic-bezier(.34, 1.56, .64, 1) var(--pd),
+    transform .55s cubic-bezier(.34, 1.56, .64, 1) var(--pd),
+    opacity .2s ease var(--pd);
+}
+
+.pk-pack__card:hover .pk-pack__props svg,
+.pk-pack__card:focus-visible .pk-pack__props svg,
+.pk-pack.is-pop .pk-pack__props svg {
+  top: calc(50% + var(--py));
+  left: calc(50% + var(--px));
+  opacity: 1;
+  transform: scale(1) rotate(var(--pr));
+}
+
+.pk-pack__card:hover .pk-pack__word,
+.pk-pack__card:focus-visible .pk-pack__word,
+.pk-pack.is-pop .pk-pack__word { transform: rotate(-4deg) scale(1.06); }
+
+.pk-pack__title {
+  margin: 0;
+  font-family: var(--cd-font-poster);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   4. PREUS
+   ========================================================================== */
+
+.pk-prices {
+  padding: clamp(3rem, 8vh, 6rem) 0 clamp(5rem, 12vh, 8rem);
+  background: linear-gradient(180deg, var(--pk-lilac), #E2D3F6);
+}
+
+.pk-prices__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.pk-prices__bar .pk-lead { margin-bottom: 2.5rem; }
+
+.pk-arrows { display: flex; gap: .75rem; margin-bottom: 2.5rem; }
+
+.pk-arrow {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cd-purple);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #5B2D8C;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease;
+}
+
+.pk-arrow:hover { transform: translateY(-3px) scale(1.06); }
+.pk-arrow:active { transform: translateY(2px); box-shadow: 0 1px 0 #5B2D8C; }
+.pk-arrow:focus-visible { outline: 3px solid var(--pk-ink); outline-offset: 3px; }
+.pk-arrow[disabled] { opacity: .35; cursor: default; transform: none; }
+
+/* Side-by-side track. Its left edge lines up with .pk-wrap; it bleeds off
+   the right edge so the next card peeks in. */
+.pk-track {
+  --gutter: max(1.25rem, calc((100% - 1240px) / 2));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  padding: .5rem 0 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .pk-track { --gutter: max(3rem, calc((100% - 1240px) / 2)); }
+}
+
+.pk-track::-webkit-scrollbar { display: none; }
+.pk-track:focus-visible { outline: 3px solid var(--cd-purple); outline-offset: -3px; }
+
+.pk-track__row {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  padding-inline: var(--gutter);
+}
+
+.pk-price {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: clamp(250px, 23vw, 300px);
+  overflow: hidden;
+  border-radius: 26px;
+  background: #E3D2F8;
+  box-shadow: 0 14px 30px -18px rgba(60, 20, 120, .45);
+  scroll-snap-align: start;
+  transition: transform .3s var(--cd-ease), box-shadow .3s var(--cd-ease);
+}
+
+/* Cards slide in from the side, one after another, when the row arrives. */
+.cd-js .pk-track:not(.is-in) .pk-price {
+  opacity: 0;
+  transform: translateX(120px) rotate(4deg);
+}
+
+.cd-js .pk-track.is-in .pk-price {
+  transition:
+    opacity .5s ease calc(var(--k, 0) * .09s),
+    transform .7s cubic-bezier(.34, 1.4, .64, 1) calc(var(--k, 0) * .09s),
+    box-shadow .3s var(--cd-ease);
+}
+
+.pk-track.is-in .pk-price:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 40px -20px rgba(60, 20, 120, .55);
+  transition-delay: 0s;
+}
+
+.pk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  min-height: 3.1rem;
+  margin: 0;
+  padding: 1rem 1rem 0;
+  background: #fff;
+  list-style: none;
+}
+
+.pk-tags li {
+  align-self: start;
+  padding: .3em .75em;
+  border-radius: 999px;
+  background: #F1ECF8;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.pk-tags .is-hot { background: #F7C6E8; color: #9C1E7A; }
+.pk-tags .is-fav { background: var(--pk-lime); }
+
+.pk-price__art {
+  display: block;
+  width: 100%;
+  height: 160px;
+  padding: .75rem 0 1.5rem;
+  background: #fff;
+  overflow: visible;
+  filter: drop-shadow(0 12px 10px rgba(60, 20, 120, .22));
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.pk-price:hover .pk-price__art { transform: scale(1.08) rotate(-4deg); }
+
+.pk-price h3 {
+  min-height: 2.6em;
+  margin: 1.1rem 1.2rem .3rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.pk-price__amount {
+  margin: 0 1.2rem 1.1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pk-price__amount b {
+  font-family: var(--cd-font-fun);
+  font-size: 2.8rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.pk-price__amount small { font-size: .85rem; font-weight: 700; }
+
+.pk-price .pk-btn { width: auto; margin: auto 1.1rem 1.1rem; white-space: nowrap; }
+
+/* ==========================================================================
+   5. OPINIONS — a deck swiped by scrolling
+   ========================================================================== */
+
+.pk-reviews {
+  position: relative;
+  height: 420vh;
+  background: linear-gradient(180deg, #E2D3F6 0%, #A57BDA 2%, var(--pk-space-3) 4%, var(--pk-space-2) 50%, var(--pk-space-1) 100%);
+}
+
+/* Seam: the prices' lilac carries on as clouds hanging into the night. */
+.pk-reviews::before {
+  --cb: #E2D3F6;
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -2px;
+  right: -5%;
+  left: -5%;
+  height: 16vh;
+  background:
+    radial-gradient(closest-side at 8% 70%, var(--cb) 0 95%, transparent),
+    radial-gradient(closest-side at 26% 60%, var(--cb) 0 95%, transparent),
+    radial-gradient(closest-side at 46% 75%, var(--cb) 0 95%, transparent),
+    radial-gradient(closest-side at 66% 58%, var(--cb) 0 95%, transparent),
+    radial-gradient(closest-side at 86% 72%, var(--cb) 0 95%, transparent),
+    linear-gradient(transparent 60%, var(--cb) 60%);
+  background-size: 30% 140%, 30% 150%, 30% 140%, 30% 150%, 30% 140%, 100% 100%;
+  background-repeat: no-repeat;
+  filter: blur(3px);
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+
+.pk-reviews__stick {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  padding-top: calc(var(--cd-bar-h) + .5rem);
+  overflow: hidden;
+}
+
+.pk-reviews__head { text-align: center; }
+.pk-reviews__head .pk-h2 { color: #fff; margin-bottom: .4rem; }
+
+.pk-reviews__title {
+  font-size: clamp(3.6rem, 10vw, 8.5rem);
+  line-height: .9;
+  text-shadow: .05em .06em 0 var(--cd-purple);
+}
+
+.pk-deck {
+  position: relative;
+  flex: 1;
+  width: min(500px, 88vw);
+  margin: 1.25rem auto 1.5rem;
+}
+
+.pk-deck__end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin: 0;
+  color: #fff;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.pk-card {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(520px, 100%);
+  margin: 0;
+  padding: 0 2rem 2rem;
+  border: 3px solid #000;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 8px 8px 0 #000;
+  will-change: transform;
+  /* cd-parc.js writes transform; this is the resting stack. */
+  transform-origin: 50% 120%;
+}
+
+.pk-card::before {
+  content: "";
+  display: block;
+  height: 130px;
+  margin: 0 -2rem 1.4rem;
+  border-radius: 22px 22px 0 0;
+  background:
+    radial-gradient(circle at 80% 30%, rgba(255, 255, 255, .7) 0 8%, transparent 9%),
+    radial-gradient(circle at 18% 70%, rgba(255, 255, 255, .5) 0 5%, transparent 6%),
+    var(--tint);
+}
+
+.pk-card__stars { color: #FFB800; font-size: 1.8rem; letter-spacing: .1em; }
+
+.pk-card p {
+  margin: .6rem 0 1.2rem;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pk-card footer { color: #5B4E7A; font-size: 1.05rem; }
+
+.pk-card__stamp {
+  position: absolute;
+  top: 36px;
+  left: 28px;
+  padding: .15em .5em;
+  border: 4px solid #25B35A;
+  border-radius: 10px;
+  color: #25B35A;
+  font-family: var(--cd-font-fun);
+  font-size: 2.4rem;
+  text-transform: uppercase;
+  opacity: var(--stamp, 0);
+  transform: rotate(-16deg);
+}
+
+.pk-card.is-left .pk-card__stamp {
+  right: 24px;
+  left: auto;
+  border-color: var(--cd-magenta);
+  color: var(--cd-magenta);
+  transform: rotate(16deg);
+}
+
+/* ==========================================================================
+   6. RESERVA — booking builder
+   ========================================================================== */
+
+.pk-book {
+  position: relative;
+  padding: clamp(5rem, 12vh, 8rem) 0;
+  background:
+    radial-gradient(50% 40% at 85% 20%, rgba(33, 150, 227, .35), transparent 70%),
+    radial-gradient(50% 40% at 10% 80%, rgba(242, 95, 198, .25), transparent 70%),
+    /* Seam: night sky fading into the site footer's navy (#072F52). */
+    linear-gradient(180deg, var(--pk-space-1) 65%, #072F52 100%);
+  color: #fff;
+}
+
+.pk-book .pk-h2 { color: #fff; }
+
+
+.pk-builder {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 992px) {
+  .pk-builder { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+}
+
+.pk-builder__steps { display: grid; gap: 1.25rem; }
+
+.pk-step {
+  min-width: 0;
+  margin: 0;
+  padding: 1.4rem 1.4rem 1.6rem;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .06);
+  backdrop-filter: blur(6px);
+}
+
+.pk-step[hidden] { display: none; }
+
+.pk-step legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 1rem;
+  font-family: var(--cd-font-poster);
+  font-size: 1.4rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.pk-step legend + * { clear: both; }
+
+.pk-step__n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  margin-right: .4em;
+  border-radius: 50%;
+  background: var(--pk-lime);
+  color: var(--pk-ink);
+  font-size: .8em;
+}
+
+.pk-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: .75rem;
+}
+
+.pk-choice,
+.pk-chip { position: relative; cursor: pointer; }
+
+.pk-choice input,
+.pk-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pk-choice span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
+  height: 100%;
+  padding: 1rem .75rem;
+  border: 2px solid rgba(255, 255, 255, .2);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .05);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.pk-choice svg {
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .3));
+}
+
+.pk-choice:hover span { border-color: rgba(255, 255, 255, .5); transform: translateY(-3px); }
+
+.pk-choice input:checked + span {
+  border-color: var(--pk-lime);
+  background: var(--pk-lime);
+  color: var(--pk-ink);
+  transform: translateY(-3px) scale(1.03);
+}
+
+.pk-choice input:focus-visible + span,
+.pk-chip input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
+
+.pk-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.pk-chip span {
+  display: inline-block;
+  padding: .7em 1.2em;
+  border: 2px solid rgba(255, 255, 255, .25);
+  border-radius: 999px;
+  font-weight: 800;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.pk-chip:hover span { border-color: rgba(255, 255, 255, .6); }
+
+.pk-chip input:checked + span {
+  border-color: #fff;
+  background: #fff;
+  color: var(--pk-ink);
+}
+
+.pk-row { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; }
+
+.pk-field { display: grid; gap: .4rem; font-weight: 700; }
+
+.pk-field input {
+  min-width: 13rem;
+  padding: .75em 1em;
+  border: 2px solid rgba(255, 255, 255, .3);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.pk-field input:focus { border-color: var(--pk-lime); outline: none; }
+
+.pk-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pk-stepper button {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--pk-ink);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.pk-stepper button:hover { transform: scale(1.1); }
+.pk-stepper button:active { transform: scale(.92); }
+.pk-stepper button:focus-visible { outline: 3px solid var(--pk-lime); outline-offset: 3px; }
+
+.pk-stepper output {
+  min-width: 2.5ch;
+  font-family: var(--cd-font-fun);
+  font-size: 3rem;
+  text-align: center;
+}
+
+.pk-stepper output.is-bump { animation: pk-bump .3s cubic-bezier(.34, 1.56, .64, 1); }
+
+@keyframes pk-bump { 50% { transform: scale(1.3); } }
+
+/* --- Ticket ----------------------------------------------------------------- */
+
+.pk-ticket {
+  position: relative;
+  padding: 1.6rem;
+  border-radius: 26px;
+  background: #fff;
+  color: var(--pk-ink);
+  box-shadow: 10px 10px 0 var(--cd-purple);
+}
+
+@media (min-width: 992px) {
+  .pk-ticket { position: sticky; top: calc(var(--cd-bar-h, 5rem) + 1rem); }
+}
+
+/* Ticket notches */
+.pk-ticket::before,
+.pk-ticket::after {
+  content: "";
+  position: absolute;
+  top: 58%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pk-space-1);
+}
+
+.pk-ticket::before { left: -14px; }
+.pk-ticket::after { right: -14px; }
+
+.pk-ticket__rocket {
+  position: absolute;
+  top: -34px;
+  right: 22px;
+  width: 44px;
+  height: 88px;
+  rotate: 25deg;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .3));
+}
+
+.pk-ticket.is-launch .pk-ticket__rocket {
+  animation: pk-launch .9s cubic-bezier(.5, 0, .9, .6) forwards;
+}
+
+@keyframes pk-launch {
+  to { transform: translate(120px, -600px); opacity: 0; }
+}
+
+.pk-ticket__label {
+  color: var(--cd-purple);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.pk-ticket__plan {
+  margin: .3rem 0 1rem;
+  font-family: var(--cd-font-fun);
+  font-size: 1.8rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.pk-ticket dl { margin: 0 0 1rem; }
+
+.pk-ticket dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: .45rem 0;
+  border-bottom: 2px dashed #E4DCF2;
+}
+
+.pk-ticket dt { color: #6E6390; font-weight: 600; }
+.pk-ticket dd { margin: 0; font-weight: 800; }
+
+.pk-ticket__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 1rem 0 .4rem;
+  font-weight: 800;
+}
+
+.pk-ticket__total b {
+  font-family: var(--cd-font-fun);
+  font-size: 2.6rem;
+  font-weight: 400;
+  color: var(--cd-purple);
+}
+
+.pk-ticket .pk-pending { color: #B4428F; margin-bottom: 1rem; }
+
+.pk-btn--launch {
+  width: 100%;
+  background: var(--cd-yellow);
+  font-size: 1rem;
+}
+
+.pk-ticket__note { margin: .9rem 0 0; color: #6E6390; font-size: .85rem; line-height: 1.45; }
+
+/* ==========================================================================
+   Lightbox
+   ========================================================================== */
+
+.pk-lightbox {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(11, 18, 64, .82);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+
+.pk-lightbox[hidden] { display: none; }
+.pk-lightbox.is-open { opacity: 1; }
+
+.pk-lightbox__fig {
+  justify-self: center;
+  margin: 0;
+  text-align: center;
+  transform: scale(.92);
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.pk-lightbox.is-open .pk-lightbox__fig { transform: none; }
+
+.pk-lightbox__fig img {
+  display: block;
+  max-width: min(88vw, 1100px);
+  max-height: 76vh;
+  border: 4px solid #fff;
+  border-radius: 22px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .45);
+}
+
+.pk-lightbox__fig figcaption {
+  margin-top: 1rem;
+  color: #fff;
+  font-family: var(--cd-font-fun);
+  font-size: 1.6rem;
+  text-transform: uppercase;
+}
+
+.pk-lightbox__nav,
+.pk-lightbox__close {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cd-purple);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.pk-lightbox__nav:hover,
+.pk-lightbox__close:hover { transform: scale(1.1); }
+
+.pk-lightbox__close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  background: var(--pk-lime);
+  color: var(--pk-ink);
+}
+
+.pk-lightbox button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .pk-lightbox { grid-template-columns: 1fr; }
+  .pk-lightbox__nav { position: absolute; bottom: 1.5rem; }
+  .pk-lightbox__nav--prev { left: calc(50% - 64px); }
+  .pk-lightbox__nav--next { right: calc(50% - 64px); }
+}
+
+/* ==========================================================================
+   Small screens
+   ========================================================================== */
+
+@media (max-width: 767.98px) {
+  .pk-intro { height: 220vh; }
+  .pk-tree:nth-child(2n) { display: none; }
+  .pk-scene { height: 200vh; }
+  .pk-candy:nth-child(1),
+  .pk-candy--drops { display: none; }
+  .pk-reviews { height: 380vh; }
+}
+
+/* ==========================================================================
+   Reduced motion: everything static, nothing loops.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-intro { height: auto; }
+  .pk-intro__stick { position: relative; height: 100svh; }
+  .pk-intro__copy { opacity: 1; transform: none; }
+  .pk-clouds { display: none; }
+  .pk-rocket, .pk-rocket__flame, .pk-smoke i, .pk-crew, .pk-alien,
+  .pk-candy, .pk-plus, .pk-hint i::after, .pk-tree, .pk-glow, .pk-planet,
+  .pk-runway, .pk-pad__tower i, .pk-pad__glow, .pk-sparkles i { animation: none; }
+  .pk-flyers, .pk-exit { display: none; }
+  .pk-scene { height: auto; }
+  .pk-scene__stick { position: relative; }
+  .pk-l { transform: none; }
+  .pk-crew { display: none; }
+  .pk-reviews { height: auto; }
+  .pk-reviews__stick { position: relative; height: auto; padding-bottom: 4rem; }
+  .pk-deck { flex: none; display: grid; gap: 1.5rem; width: min(560px, 90vw); }
+  .pk-card { position: relative; height: auto; transform: none !important; }
+  .pk-deck__end { position: relative; }
+  .pk-pack__props svg { transition: none; }
+}
+
+/* Confirmed park tariffs in the original card design. */
+.pk-pack__duration{font-weight:800;color:var(--cd-purple)}
+.pk-pack__tariffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1.2rem 0;padding:1.1rem;border-radius:20px;background:#fff}
+.pk-pack__tariffs span{display:block;font-size:.82rem;font-weight:700;line-height:1.35}
+.pk-pack__tariffs strong{display:block;margin-top:.35rem;font-family:var(--cd-font-fun);font-size:clamp(1.35rem,2.5vw,2rem);font-weight:400}
+.pk-pack h4{margin:1rem 0 .5rem;color:var(--cd-purple);font-size:1rem;text-transform:uppercase}
+.pk-pack__menu{padding-left:1.3rem;line-height:1.5}
+.pk-pack__menu li{margin:.3rem 0}
+.pk-pack .pk-btn{margin-top:.8rem}
+.pk-prices__note{max-width:65ch;margin:1.5rem 0 0;padding:1.2rem 1.5rem;border-radius:18px;background:var(--pk-ink);color:#fff;line-height:1.5}
+.pk-book__intro{max-width:45ch;font-size:1.25rem;line-height:1.5}
+.pk-book .pk-ticket{max-width:620px;margin-top:3.4rem}
+.pk-book .pk-ticket dd{text-align:right}
+.pk-book .pk-btn--launch{display:block;text-align:center;text-decoration:none}
+@media(max-width:540px){.pk-pack__tariffs{grid-template-columns:1fr 1fr}.pk-pack__tariffs strong{font-size:1.25rem}.pk-book .pk-ticket dl div{display:block}.pk-book .pk-ticket dd{text-align:left;margin-top:.2rem}}

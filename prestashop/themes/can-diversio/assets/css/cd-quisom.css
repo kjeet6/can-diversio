@@ -1,0 +1,683 @@
+/* ==========================================================================
+   Can Diversió — QUI SOM (cms page 6)
+   Markup: templates/cms/page-6.tpl · Behaviour: assets/js/cd-quisom.js
+   Scoped to .cd-qs, so it is inert on other pages.
+   ========================================================================== */
+
+#center-column.cd-qs {
+  --qs-ink: #1B0F4A;
+  --qs-blue: #0096DA;
+  --qs-tile: clamp(34px, 6.4vh, 64px);
+
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  overflow-x: clip;
+  color: var(--qs-ink);
+}
+
+.cd-qs .page-content { gap: 0; padding: 0; }
+.qs-defs { position: absolute; }
+
+.qs-wrap {
+  width: min(1240px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .qs-wrap { width: min(1240px, 100% - 6rem); }
+}
+
+.qs-h2 {
+  margin: 0 0 1rem;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2.6rem, 7vw, 5.6rem);
+  font-weight: 400;
+  line-height: .95;
+  text-transform: uppercase;
+}
+
+.qs-h2--light { color: #fff; text-shadow: .05em .06em 0 var(--qs-ink); }
+
+.qs-lead { max-width: 56ch; margin: 0 0 3rem; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.55; }
+.qs-lead--light { color: rgba(255, 255, 255, .85); }
+
+.qs-btn {
+  display: inline-flex;
+  padding: .9em 2em;
+  border-radius: 999px;
+  background: var(--cd-yellow);
+  color: var(--qs-ink);
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 var(--qs-ink);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease;
+}
+
+.qs-btn:hover,
+.qs-btn:focus-visible { color: var(--qs-ink); transform: translateY(-3px); box-shadow: 0 8px 0 var(--qs-ink); }
+.qs-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+/* Reveals (driven by cd-quisom.js): rise + un-blur. */
+.cd-js .cd-qs [data-cd-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 40px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 1s var(--cd-ease) var(--cd-d, 0s),
+    transform 1s cubic-bezier(.2, .8, .2, 1) var(--cd-d, 0s),
+    filter .9s ease var(--cd-d, 0s);
+}
+
+.cd-js .cd-qs [data-cd-reveal].is-in { opacity: 1; transform: none; filter: none; }
+
+/* Lenis (smooth scroll) base styles. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* --- Section hand-over (cd-quisom.js writes --e and --l per section) -----
+   --e  entering: 0 → 1 as the section's top rises to the upper part of the
+        screen; it slides up as a rounded card that widens to full bleed.
+   --l  leaving:  0 → 1 as it scrolls away; its content shrinks and fades. */
+[data-qs-sec] {
+  --e: 1;
+  --l: 0;
+  position: relative;
+  clip-path: inset(0 round calc((1 - var(--e)) * 64px) calc((1 - var(--e)) * 64px) 0 0);
+}
+
+/* Each section overlaps the previous one by the corner radius, so what shows
+   through its rounded top corners is the section before — never the page. */
+[data-qs-sec] + [data-qs-sec] { margin-top: -64px; }
+.qs-level  { z-index: 1; }
+.qs-crew   { z-index: 2; padding-top: calc(clamp(4rem, 10vh, 7rem) + 64px); }
+.qs-values { z-index: 3; padding-top: calc(clamp(4rem, 10vh, 7rem) + 64px); }
+.qs-end    { z-index: 4; }
+
+.qs-hero > *,
+.qs-crew > .qs-wrap,
+.qs-values > .qs-wrap,
+.qs-end > .qs-end__inner {
+  transform: translate3d(0, calc(var(--l) * -6vh), 0) scale(calc(1 - var(--l) * .1));
+  opacity: calc(1 - var(--l) * .7);
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+}
+
+
+/* ==========================================================================
+   1. HERO — flat colour, giant title, manifesto (moblinks/about-us)
+   ========================================================================== */
+
+.qs-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--cd-bar-h, 5rem));
+  padding: 4rem 1.25rem 5rem;
+  overflow: hidden;
+  background: var(--qs-blue);
+  background: color(display-p3 .016 .576 .835);
+  color: #fff;
+  text-align: center;
+  isolation: isolate;
+}
+
+.qs-hero__copy { position: relative; z-index: 1; max-width: 980px; }
+
+.qs-title {
+  margin: 0 0 2rem;
+  color: #FFF6E8;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(5rem, 17vw, 15rem);
+  font-weight: 400;
+  line-height: .82;
+  text-transform: uppercase;
+}
+
+.qs-title span {
+  display: inline-block;
+  -webkit-text-stroke: .08em #000;
+  paint-order: stroke fill;
+  text-shadow: 0 .03em 0 #000, 0 .06em 0 #000, 0 .09em 0 #000;
+  filter: drop-shadow(0 .1em .08em rgba(10, 4, 40, .35));
+  animation: qs-wobble 3.2s ease-in-out infinite alternate;
+}
+
+.qs-title span + span { margin-left: .2em; color: var(--cd-yellow); animation-delay: -1.6s; }
+
+@keyframes qs-wobble {
+  from { transform: rotate(-3deg) translateY(0); }
+  to   { transform: rotate(3deg) translateY(-8px); }
+}
+
+.qs-manifesto {
+  margin: 0 auto 2.5rem;
+  max-width: 44ch;
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.qs-manifesto b { font-family: var(--cd-font-poster); font-weight: 400; letter-spacing: .04em; }
+
+.qs-scroll {
+  display: inline-block;
+  padding: .7em 1.6em;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--cd-font-poster);
+  font-size: 1.15rem;
+  letter-spacing: .06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.qs-scroll:hover,
+.qs-scroll:focus-visible { background: #fff; color: var(--qs-blue); }
+
+.qs-hero__mascots { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
+
+.qs-float {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: clamp(calc(var(--w) * .5px), calc(var(--w) * 1vw / 14.4), calc(var(--w) * 1px));
+  height: auto;
+  overflow: visible;
+  translate: -50% -50%;
+  filter: drop-shadow(0 14px 16px rgba(10, 4, 40, .3));
+  animation: qs-bob var(--t) ease-in-out infinite alternate;
+}
+
+@keyframes qs-bob {
+  from { transform: translateY(-10px) rotate(var(--r)); }
+  to   { transform: translateY(12px) rotate(calc(var(--r) * -1)); }
+}
+
+@media (max-width: 767.98px) {
+  .qs-float { opacity: .55; }
+}
+
+/* ==========================================================================
+   2. NIVELL 1 — pixel platformer (scroll-driven, cd-quisom.js)
+   World coordinates: --x = % of the world width, --y = tiles above ground.
+   ========================================================================== */
+
+.qs-level {
+  position: relative;
+  height: 520vh;
+  background: #8FD8FF;
+}
+
+.qs-level__stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #5FC4F5 0%, #9EDCFF 60%, #CDEEFF 100%);
+  image-rendering: pixelated;
+}
+
+.qs-hud {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--cd-bar-h, 5rem) + .75rem);
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-around;
+  color: #fff;
+  font-family: var(--cd-font-poster);
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  letter-spacing: .12em;
+  text-shadow: 3px 3px 0 var(--qs-ink);
+}
+
+.qs-hud b { font-weight: 400; color: var(--cd-yellow); }
+.qs-hud svg { width: 1em; height: 1em; vertical-align: -.12em; }
+
+.qs-level__title {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--cd-bar-h, 5rem) + 3.5rem);
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: #fff;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 400;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: .06em .07em 0 var(--qs-ink);
+  opacity: calc(1 - var(--lp, 0) * 6);
+}
+
+.qs-world {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 520vw;
+  transform: translate3d(calc(var(--wx, 0) * -1px), 0, 0);
+  will-change: transform;
+}
+
+.qs-ground {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--qs-tile) * 2.4);
+  border-top: 4px solid var(--qs-ink);
+  background:
+    linear-gradient(var(--qs-ink) 0 0) 0 calc(var(--qs-tile) * .9) / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--qs-tile) - 3px), var(--qs-ink) calc(var(--qs-tile) - 3px) var(--qs-tile)) 0 0 / 100% calc(var(--qs-tile) * .9) no-repeat,
+    linear-gradient(180deg, #C9EE3F 0 calc(var(--qs-tile) * .9), #8A4FBE calc(var(--qs-tile) * .9));
+}
+
+.qs-hill {
+  position: absolute;
+  bottom: calc(var(--qs-tile) * 2.4 - 4px);
+  left: var(--x);
+  width: calc(var(--qs-tile) * 7 * var(--s));
+  height: calc(var(--qs-tile) * 3.4 * var(--s));
+  border: 4px solid var(--qs-ink);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background:
+    radial-gradient(circle at 30% 40%, #1B0F4A 0 3px, transparent 4px),
+    radial-gradient(circle at 46% 30%, #1B0F4A 0 3px, transparent 4px),
+    #7FD08A;
+}
+
+.qs-pxcloud {
+  position: absolute;
+  /* Below the header bar, the HUD and the level title. */
+  top: calc(var(--cd-bar-h, 5rem) + 7rem + var(--y));
+  left: var(--x);
+  width: calc(var(--qs-tile) * 3 * var(--s));
+  height: calc(var(--qs-tile) * 1.2 * var(--s));
+  border: 4px solid var(--qs-ink);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 -6px 0 #DCE8F5;
+}
+
+.qs-pxcloud::before {
+  content: "";
+  position: absolute;
+  bottom: 30%;
+  left: 22%;
+  width: 46%;
+  height: 120%;
+  border: 4px solid var(--qs-ink);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  background: #fff;
+}
+
+.qs-block,
+.qs-coin {
+  position: absolute;
+  left: var(--x);
+  bottom: calc(var(--qs-tile) * 2.4 + var(--y) * var(--qs-tile));
+  width: var(--qs-tile);
+  height: auto;
+  shape-rendering: crispEdges;
+}
+
+.qs-block.is-hit { animation: qs-bump .25s ease-out; }
+
+@keyframes qs-bump { 50% { transform: translateY(-30%); } }
+
+.qs-coin {
+  width: calc(var(--qs-tile) * .75);
+  animation: qs-spin 1.2s steps(4) infinite;
+  transition: transform .4s ease-out, opacity .4s ease-out;
+}
+
+@keyframes qs-spin {
+  0%, 100% { scale: 1 1; }
+  50%      { scale: .35 1; }
+}
+
+.qs-coin.is-got { opacity: 0; transform: translateY(calc(var(--qs-tile) * -2)); animation: none; }
+
+/* +100 pop when a coin is collected */
+.qs-pop {
+  position: absolute;
+  z-index: 5;
+  color: #fff;
+  font-family: var(--cd-font-poster);
+  font-size: 1.4rem;
+  text-shadow: 2px 2px 0 var(--qs-ink);
+  pointer-events: none;
+  animation: qs-pop .8s ease-out forwards;
+}
+
+@keyframes qs-pop {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-50px); }
+}
+
+/* Sign posts: one per activity */
+.qs-sign {
+  position: absolute;
+  bottom: calc(var(--qs-tile) * 2.4);
+  left: var(--x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(200px, 22vw, 300px);
+  translate: -50% 0;
+}
+
+.qs-sign__board {
+  display: grid;
+  gap: .35rem;
+  padding: 1rem 1.1rem;
+  border: 4px solid var(--qs-ink);
+  border-radius: 10px;
+  background: #FFF6E8;
+  box-shadow: 6px 6px 0 var(--qs-ink);
+  text-align: center;
+}
+
+.qs-sign__board strong {
+  font-family: var(--cd-font-fun);
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-weight: 400;
+  color: var(--cd-purple);
+  text-transform: uppercase;
+}
+
+.qs-sign__board span { font-size: .95rem; font-weight: 600; line-height: 1.35; }
+
+.qs-sign__post {
+  width: 12px;
+  height: calc(var(--qs-tile) * 2.2);
+  border: 4px solid var(--qs-ink);
+  border-top: 0;
+  background: #C98E4A;
+}
+
+/* Goal flag */
+.qs-goal {
+  position: absolute;
+  bottom: calc(var(--qs-tile) * 2.4);
+  left: var(--x);
+}
+
+.qs-goal__pole {
+  display: block;
+  width: 10px;
+  height: calc(var(--qs-tile) * 8);
+  border: 3px solid var(--qs-ink);
+  border-radius: 6px 6px 0 0;
+  background: #fff;
+}
+
+.qs-goal__flag {
+  position: absolute;
+  top: calc(var(--qs-tile) * .4);
+  left: 10px;
+  padding: .5em 1em;
+  border: 4px solid var(--qs-ink);
+  background: var(--cd-yellow);
+  font-family: var(--cd-font-fun);
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  white-space: nowrap;
+  text-transform: uppercase;
+  transform-origin: left center;
+  animation: qs-flag 1s ease-in-out infinite alternate;
+}
+
+@keyframes qs-flag { to { transform: skewY(-4deg); } }
+
+/* Player */
+.qs-player {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--qs-tile) * 2.4);
+  left: 22vw;
+  width: calc(var(--qs-tile) * 1.7);
+  aspect-ratio: 1;
+  transform: translate3d(0, calc(var(--jy, 0) * -1px), 0) scaleX(var(--face, 1));
+  will-change: transform;
+}
+
+.qs-player svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+  visibility: hidden;
+}
+
+.qs-player[data-frame="a"] .qs-player__a,
+.qs-player[data-frame="b"] .qs-player__b,
+.qs-player[data-frame="j"] .qs-player__j { visibility: visible; }
+
+.qs-level__clear {
+  position: absolute;
+  z-index: 4;
+  top: 40%;
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: var(--cd-yellow);
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2.4rem, 7vw, 6rem);
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: .06em .07em 0 var(--qs-ink);
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .4s ease, transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.qs-level.is-clear .qs-level__clear { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   3. LA COLLA — cartoon kids
+   ========================================================================== */
+
+.qs-crew { padding: clamp(4rem, 10vh, 7rem) 0; background: #FFF6E8; }
+
+.qs-crew__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.qs-kid {
+  padding: 1.5rem 1.4rem 1.6rem;
+  border: 3px solid var(--qs-ink);
+  border-radius: 28px;
+  background: var(--c);
+  box-shadow: 7px 7px 0 var(--qs-ink);
+  text-align: center;
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s ease;
+}
+
+.qs-kid:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 10px 12px 0 var(--qs-ink); }
+
+.qs-kid svg {
+  display: block;
+  width: 70%;
+  height: auto;
+  margin: 0 auto .75rem;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.qs-kid:hover svg { animation: qs-jump .6s cubic-bezier(.34, 1.56, .64, 1); }
+
+@keyframes qs-jump {
+  30% { transform: translateY(-18px) scale(1.04, .96); }
+  60% { transform: translateY(0) scale(.96, 1.04); }
+}
+
+.qs-kid h3 {
+  margin: 0 0 .3rem;
+  font-family: var(--cd-font-fun);
+  font-size: 1.8rem;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.qs-kid p { margin: 0; font-weight: 600; line-height: 1.45; }
+
+/* ==========================================================================
+   4. VALORS — chibi mascots with speed lines
+   ========================================================================== */
+
+.qs-values {
+  padding: clamp(4rem, 10vh, 7rem) 0 clamp(6rem, 14vh, 9rem);
+  background: #6B3FB0;
+}
+
+.qs-values__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.qs-value { color: #fff; text-align: center; }
+
+.qs-value__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  isolation: isolate;
+}
+
+/* Manga speed lines + sparkle halo behind each mascot */
+.qs-value__art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .35) 0 30%, transparent 62%),
+    repeating-conic-gradient(rgba(255, 255, 255, .22) 0 4deg, transparent 4deg 14deg);
+  animation: qs-rays 18s linear infinite;
+}
+
+@keyframes qs-rays { to { rotate: 360deg; } }
+
+.qs-value__art svg {
+  width: 72%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 14px rgba(10, 4, 40, .35));
+  animation: qs-hop 2.2s ease-in-out infinite;
+}
+
+.qs-value:nth-child(2) .qs-value__art svg { animation-delay: -.5s; }
+.qs-value:nth-child(3) .qs-value__art svg { animation-delay: -1s; }
+.qs-value:nth-child(4) .qs-value__art svg { animation-delay: -1.5s; }
+
+@keyframes qs-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  40%      { transform: translateY(-14px) scale(.97, 1.03); }
+  55%      { transform: translateY(0) scale(1.05, .95); }
+}
+
+.qs-value h3 {
+  margin: 0 0 .3rem;
+  color: var(--cd-yellow);
+  font-family: var(--cd-font-fun);
+  font-size: 1.9rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  text-shadow: .05em .06em 0 var(--qs-ink);
+}
+
+.qs-value p { margin: 0 auto; max-width: 26ch; font-weight: 600; line-height: 1.45; }
+
+/* ==========================================================================
+   5. FINAL — wave + stickers + CTA
+   ========================================================================== */
+
+.qs-end {
+  position: relative;
+  padding: clamp(4rem, 10vh, 7rem) 0 clamp(5rem, 12vh, 8rem);
+  background: #072F52;
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+}
+
+.qs-end__wave {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  fill: #6B3FB0;
+  transform: scaleY(-1);
+}
+
+.qs-end__inner { position: relative; z-index: 1; }
+.qs-end .qs-lead { margin-inline: auto; }
+
+.qs-end__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin-bottom: 2.25rem;
+}
+
+.qs-end__facts b { display: block; color: var(--cd-yellow); font-family: var(--cd-font-poster); font-weight: 400; letter-spacing: .08em; }
+.qs-end__facts i { font-style: normal; opacity: .75; }
+
+.qs-end__stickers { position: absolute; inset: 0; pointer-events: none; }
+
+.qs-end__stickers svg {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: clamp(48px, 6vw, 96px);
+  height: auto;
+  rotate: var(--r);
+  overflow: visible;
+  shape-rendering: crispEdges;
+  animation: qs-bob 5s ease-in-out infinite alternate;
+  --t: 5s;
+}
+
+.qs-cms { padding: 3rem 0; }
+
+/* ==========================================================================
+   Small screens / reduced motion
+   ========================================================================== */
+
+@media (max-width: 767.98px) {
+  .qs-level { height: 420vh; }
+  .qs-sign { width: 70vw; }
+  .qs-player { left: 12vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qs-title span, .qs-float, .qs-coin, .qs-goal__flag, .qs-value__art::before,
+  .qs-value__art svg, .qs-end__stickers svg { animation: none; }
+  .cd-js .cd-qs [data-cd-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
+  [data-qs-sec] { clip-path: none; }
+  .qs-hero > *, .qs-crew > .qs-wrap, .qs-values > .qs-wrap, .qs-end > .qs-end__inner { transform: none; opacity: 1; }
+  .qs-level { height: auto; }
+  .qs-level__stick { position: relative; overflow-x: auto; }
+  .qs-world { position: relative; height: 100%; transform: none; }
+}

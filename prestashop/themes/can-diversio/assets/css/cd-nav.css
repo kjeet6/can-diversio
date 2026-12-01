@@ -1,0 +1,650 @@
+/* ==========================================================================
+   Can Diversió — header bar + full-screen menu (every page)
+   Markup: templates/_partials/header.tpl. Behaviour: assets/js/cd-nav.js.
+
+   Layout follows the poster reference: two big words in the top corners
+   (MENÚ · RESERVA), no chrome. On the home it floats transparent over the
+   hero and only gains a backdrop + the small logo once you scroll; on every
+   other page it is solid from the start.
+   ========================================================================== */
+
+/* Neutralise hummingbird's header box — the bar draws its own. */
+.header {
+  position: static;
+  background: none;
+  box-shadow: none;
+}
+
+:root { --cd-bar-h: clamp(4.25rem, 9vw, 6.5rem); }
+
+/* --- Bar ----------------------------------------------------------------- */
+
+.cd-bar {
+  position: fixed;
+  z-index: 1030;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--cd-bar-h);
+  padding: 0 clamp(1rem, 5vw, 6rem);
+  transition: background-color .35s var(--cd-ease), box-shadow .35s var(--cd-ease);
+}
+
+/* The bar is always transparent and floats over the page. cd-nav.js samples
+   the colour under it and adds .is-ink over light backgrounds, so the words
+   switch from white to ink (the way bombon.rs / moblinks.fr do it). */
+.cd-bar.is-solid { background: transparent; box-shadow: none; }
+
+.cd-bar__word,
+.cd-lang__btn { transition: color .35s ease, background-color .35s ease, border-color .35s ease, transform .2s var(--cd-ease); }
+
+.cd-bar.is-ink .cd-bar__word { color: #1B0F4A; text-shadow: none; }
+
+.cd-bar.is-ink .cd-bar__word:hover,
+.cd-bar.is-ink .cd-bar__word:focus-visible { color: var(--cd-purple); }
+
+.cd-bar.is-ink .cd-lang__btn {
+  border-color: rgba(27, 15, 74, .3);
+  background: rgba(255, 255, 255, .6);
+  color: #1B0F4A;
+}
+
+/* Inner pages: keep content clear of the fixed bar. */
+body:not(#index) main { padding-top: var(--cd-bar-h); }
+html { scroll-padding-top: var(--cd-bar-h); }
+
+.cd-bar__word {
+  justify-self: start;
+  padding: .25rem 0;
+  border: 0;
+  background: none;
+  color: var(--cd-white);
+  font-family: var(--cd-font-poster);
+  font-size: clamp(1.6rem, 3.6vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: .01em;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 rgba(50, 10, 70, .4), 0 6px 18px rgba(50, 10, 70, .3);
+  cursor: pointer;
+  transition: transform .2s var(--cd-ease), color .2s var(--cd-ease);
+}
+
+.cd-bar__book { justify-self: end; }
+
+.cd-bar__word:hover,
+.cd-bar__word:focus-visible {
+  color: var(--cd-yellow);
+  text-shadow: 0 3px 0 rgba(50, 10, 70, .4);
+  transform: rotate(-3deg) scale(1.04);
+}
+
+.cd-bar__word:focus-visible {
+  outline: 3px solid var(--cd-yellow);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+
+.cd-bar__brand-wrap {
+  margin: 0;
+  font-size: inherit;
+  line-height: 0;
+}
+
+.cd-bar__brand {
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px) scale(.9);
+  transition: opacity .3s var(--cd-ease), transform .3s var(--cd-ease);
+}
+
+.cd-bar__brand img {
+  width: auto;
+  height: calc(var(--cd-bar-h) - 1.25rem);
+}
+
+/* The giant hero mark already brands the top of the home — the small logo
+   only appears once the bar turns solid. */
+.cd-bar.is-solid .cd-bar__brand {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+/* --- Full-screen menu ---------------------------------------------------- */
+
+body.cd-nav-open { overflow: hidden; }
+
+.cd-nav {
+  position: fixed;
+  z-index: 1050;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden auto;
+  background: linear-gradient(135deg, var(--cd-blue-500) 0%, var(--cd-purple) 100%);
+  visibility: hidden;
+  clip-path: circle(0 at var(--cd-nav-x, 3rem) var(--cd-nav-y, 3rem));
+  transition: clip-path .6s cubic-bezier(.7, 0, .2, 1), visibility 0s linear .6s;
+}
+
+.cd-nav.is-open {
+  visibility: visible;
+  clip-path: circle(150% at var(--cd-nav-x, 3rem) var(--cd-nav-y, 3rem));
+  transition: clip-path .6s cubic-bezier(.7, 0, .2, 1), visibility 0s;
+}
+
+/* Faint concentric bands, echoing the hero rings. */
+.cd-nav__waves {
+  position: absolute;
+  z-index: -1;
+  inset: -20%;
+  background: repeating-radial-gradient(
+    ellipse at 50% 50%,
+    transparent 0 46px,
+    rgba(255, 255, 255, .18) 46px 50px,
+    transparent 50px 96px
+  );
+}
+
+/* --- Stickers ------------------------------------------------------------ */
+
+.cd-nav__stickers {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cd-sticker {
+  position: absolute;
+  opacity: 0;
+  transform: scale(.4) rotate(var(--rot, 0deg));
+  transition: opacity .35s ease, transform .6s cubic-bezier(.34, 1.56, .64, 1);
+  filter: drop-shadow(0 0 0 var(--cd-cream));
+}
+
+.cd-nav.is-open .cd-sticker {
+  opacity: 1;
+  transform: scale(1) rotate(var(--rot, 0deg));
+  transition-delay: calc(.25s + var(--d, 0s));
+}
+
+/* Letter stickers: the brand initials, thick black outline + cream halo,
+   offset ink shadow — the same treatment as the reference's M/O/B. */
+.cd-sticker--c,
+.cd-sticker--d {
+  font-family: var(--cd-font-poster);
+  font-size: clamp(9rem, 24vw, 22rem);
+  line-height: .8;
+  -webkit-text-stroke: .06em #000;
+  paint-order: stroke fill;
+  text-shadow:
+    .05em .05em 0 #000,
+    0 0 0 var(--cd-cream);
+}
+
+.cd-sticker--c {
+  --rot: -14deg;
+  --d: 0s;
+  top: -2%;
+  left: 4%;
+  color: var(--cd-yellow);
+}
+
+.cd-sticker--d {
+  --rot: 10deg;
+  --d: .08s;
+  right: 3%;
+  bottom: 6%;
+  color: var(--cd-blue-300);
+}
+
+.cd-sticker svg,
+svg.cd-sticker {
+  overflow: visible;
+  stroke: #000;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.cd-sticker--pin {
+  --rot: 22deg;
+  --d: .16s;
+  top: 8%;
+  right: 16%;
+  width: clamp(3.5rem, 7vw, 6.5rem);
+  fill: var(--cd-white);
+}
+
+.cd-sticker__band {
+  fill: none;
+  stroke: var(--cd-blue-600);
+  stroke-width: 5px;
+}
+
+.cd-sticker--ball {
+  --rot: -8deg;
+  --d: .24s;
+  bottom: 4%;
+  left: 18%;
+  width: clamp(5rem, 11vw, 10rem);
+  fill: var(--cd-blue-500);
+}
+
+.cd-sticker__hole { fill: var(--cd-navy); stroke: none; }
+
+.cd-sticker--ring {
+  --rot: 18deg;
+  --d: .32s;
+  top: 46%;
+  left: 3%;
+  width: clamp(4.5rem, 9vw, 8.5rem);
+  fill: var(--cd-white);
+}
+
+.cd-sticker__stripe { fill: var(--cd-magenta); stroke: none; }
+.cd-sticker__core { fill: var(--cd-yellow); }
+
+.cd-sticker--star {
+  --rot: 12deg;
+  --d: .4s;
+  top: 30%;
+  right: 4%;
+  width: clamp(3.5rem, 7vw, 6rem);
+  fill: var(--cd-yellow);
+}
+
+/* --- Close button -------------------------------------------------------- */
+
+.cd-nav__close {
+  position: fixed;
+  z-index: 3;
+  top: calc(var(--cd-bar-h) / 2 - 1.75rem);
+  right: clamp(1rem, 5vw, 6rem);
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cd-yellow);
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+  transition: transform .25s var(--cd-ease);
+}
+
+.cd-nav__close svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: #000;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.cd-nav__close:hover,
+.cd-nav__close:focus-visible { transform: rotate(90deg) scale(1.06); }
+
+.cd-nav__close:focus-visible {
+  outline: 3px solid var(--cd-white);
+  outline-offset: 4px;
+}
+
+/* --- Links --------------------------------------------------------------- */
+
+.cd-nav__inner {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--cd-bar-h) + 1rem) 1rem 3rem;
+  text-align: center;
+}
+
+.cd-nav__list,
+.cd-social {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cd-nav__list > li {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .3s ease, transform .5s cubic-bezier(.34, 1.4, .64, 1);
+}
+
+.cd-nav.is-open .cd-nav__list > li {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(.2s + var(--i) * .06s);
+}
+
+.cd-nav__link {
+  display: inline-block;
+  color: var(--cd-white);
+  font-family: var(--cd-font-poster);
+  font-size: clamp(2.6rem, min(9.5vw, 13svh), 8.25rem);
+  line-height: 1.04;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-shadow: 0 4px 0 rgba(50, 10, 70, .4);
+  transition: color .2s var(--cd-ease), transform .25s var(--cd-ease);
+}
+
+.cd-nav__link:hover,
+.cd-nav__link:focus-visible {
+  color: var(--cd-yellow);
+  text-shadow: 5px 5px 0 #000;
+  transform: rotate(-2deg) scale(1.03);
+}
+
+.cd-nav__link:focus-visible { outline: none; }
+
+/* --- Contacte + social stickers ------------------------------------------ */
+
+.cd-nav__item--contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem 1.25rem;
+}
+
+.cd-social {
+  display: flex;
+  gap: .6rem;
+}
+
+.cd-social li:nth-child(odd)  { --tilt: -8deg; }
+.cd-social li:nth-child(even) { --tilt: 7deg; }
+
+.cd-social__link {
+  display: grid;
+  place-items: center;
+  width: clamp(2.9rem, 4.6vw, 3.9rem);
+  height: clamp(2.9rem, 4.6vw, 3.9rem);
+  border: 3px solid #000;
+  border-radius: 50%;
+  background: var(--cd-white);
+  box-shadow: 3px 3px 0 #000;
+  transform: rotate(var(--tilt));
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease;
+}
+
+.cd-social__link[aria-label="Facebook"] { background: #1877F2; }
+.cd-social__link[aria-label="Instagram"] { background: linear-gradient(45deg, #F9A825, #E1306C 50%, #833AB4); }
+
+.cd-nav__instagram { display: grid; place-items: center; width: 4rem; height: 4rem; margin: 1.2rem auto 0; border: 2px solid #fff; border-radius: 20px; background: linear-gradient(35deg, #F9A825, #E1306C 55%, #833AB4); color: #fff; box-shadow: 0 5px 0 #1B0F4A; transition: transform .2s ease, box-shadow .2s ease; }
+.cd-nav__instagram svg { display: block; width: 2.15rem; height: 2.15rem; }
+.cd-nav__instagram:hover, .cd-nav__instagram:focus-visible { color: #fff; transform: translateY(-3px) rotate(-4deg); box-shadow: 0 8px 0 #1B0F4A; }
+
+.cd-social__link:hover,
+.cd-social__link:focus-visible { transform: rotate(0) scale(1.15) translateY(-3px); }
+
+.cd-social__link:focus-visible {
+  outline: 3px solid var(--cd-yellow);
+  outline-offset: 3px;
+}
+
+.cd-social svg {
+  width: 55%;
+  height: 55%;
+  fill: none;
+  stroke: var(--cd-white);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.cd-social .cd-social__fill,
+.cd-social .cd-social__dot {
+  fill: var(--cd-white);
+  stroke: none;
+}
+
+/* --- Right group: language pill + RESERVA ----------------------------- */
+
+.cd-bar__right {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: clamp(.75rem, 2vw, 1.75rem);
+}
+
+/* --- Language selector (displayNav2) -------------------------------------
+   Markup: modules/ps_languageselector/ps_languageselector.tpl. */
+
+.cd-lang { position: relative; }
+
+.cd-lang__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: .45em .9em .4em;
+  border: 2px solid rgba(255, 255, 255, .75);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font-family: var(--cd-font-poster);
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
+  letter-spacing: .06em;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color .2s ease, color .2s ease, transform .2s var(--cd-ease);
+}
+
+.cd-lang__btn:hover,
+.cd-lang__btn:focus-visible,
+.cd-lang.is-open .cd-lang__btn {
+  background: #fff;
+  color: var(--cd-purple);
+}
+
+.cd-lang__btn:focus-visible { outline: 3px solid var(--cd-yellow); outline-offset: 3px; }
+
+.cd-lang__caret {
+  width: .7em;
+  height: .5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .25s var(--cd-ease);
+}
+
+.cd-lang.is-open .cd-lang__caret { transform: rotate(180deg); }
+
+/* Dropdown: a sticker card, like the social buttons in the menu. */
+.cd-lang__list {
+  position: absolute;
+  top: calc(100% + .6rem);
+  right: 0;
+  min-width: 11rem;
+  margin: 0;
+  padding: .4rem;
+  border: 3px solid #000;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 5px 5px 0 #000;
+  list-style: none;
+}
+
+/* With JS on (class set by the inline script in header.tpl), keep the list
+   hidden until cd-nav.js marks it ready, so it never flashes open on load. */
+.cd-nav-js .cd-lang:not(.is-ready) .cd-lang__list { visibility: hidden; }
+
+/* Hidden only once cd-nav.js has run — without JS the links stay usable. */
+.cd-lang.is-ready .cd-lang__list {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(.96);
+  transform-origin: top right;
+  transition: opacity .18s ease, transform .25s var(--cd-ease), visibility 0s linear .25s;
+}
+
+.cd-lang.is-open .cd-lang__list {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity .18s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1), visibility 0s;
+}
+
+.cd-lang__opt {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding: .55rem .75rem;
+  border-radius: 10px;
+  color: var(--cd-navy);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cd-lang__opt b {
+  color: var(--cd-purple);
+  font-family: var(--cd-font-poster);
+  font-weight: 400;
+  letter-spacing: .05em;
+}
+
+.cd-lang__opt:hover,
+.cd-lang__opt:focus-visible {
+  background: var(--cd-yellow);
+  color: var(--cd-navy);
+  outline: none;
+}
+
+.cd-lang__opt[aria-current] { background: rgba(138, 79, 190, .12); }
+
+@media (max-width: 575.98px) {
+  .cd-lang__btn { padding: .4em .7em .35em; }
+}
+
+/* --- Small screens ------------------------------------------------------- */
+
+@media (max-width: 575.98px) {
+  .cd-sticker--pin,
+  .cd-sticker--star { display: none; }
+  .cd-sticker--ring { top: auto; bottom: 18%; left: auto; right: 4%; }
+  .cd-sticker--ball { left: 4%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-nav,
+  .cd-nav.is-open { transition: visibility 0s; }
+  .cd-sticker,
+  .cd-nav__list > li { transition: none; }
+}
+
+/* ==========================================================================
+   Guided tour (cd-nav.js): the next page rises as a sheet
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/pixelify-sans.woff2') format('woff2');
+}
+
+.cd-tour {
+  --p: 0;
+  --peek: 64px;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: var(--tb);
+  color: var(--tf);
+  text-decoration: none;
+  border-radius: calc((1 - var(--p)) * 44px) calc((1 - var(--p)) * 44px) 0 0;
+  box-shadow: 0 -18px 50px rgba(14, 10, 36, .28);
+  /* Hidden below the fold; peeks by --peek at the bottom of the page; --p pulls it up. */
+  transform: translateY(100%);
+  transition: transform .5s cubic-bezier(.2, .9, .3, 1.1);
+  will-change: transform;
+}
+.cd-tour.is-on {
+  transform: translateY(calc((100% - var(--peek)) * (1 - var(--p))));
+  transition: none;
+}
+.cd-tour.is-on.is-anim { transition: transform .5s cubic-bezier(.2, .9, .3, 1.1); }
+.cd-tour:hover, .cd-tour:focus-visible { color: var(--tf); text-decoration: none; }
+
+.cd-tour__tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--peek);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  font-family: 'Fredoka', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: calc(1 - var(--p) * 2.5);
+}
+.cd-tour__tab::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 44px;
+  height: 5px;
+  border-radius: 5px;
+  background: currentColor;
+  opacity: .35;
+  transform: translateX(-50%);
+}
+.cd-tour__tab b { display: inline-block; animation: cd-tour-bob 1.1s ease-in-out infinite; }
+@keyframes cd-tour-bob { 50% { transform: translateY(-4px); } }
+
+.cd-tour__title {
+  font-size: clamp(3.2rem, 12vw, 10rem);
+  line-height: .9;
+  text-align: center;
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* Rides near the sheet's top edge while it rises, settles mid-screen. */
+  top: calc(var(--peek) + 2vh + var(--p) * (38vh - var(--peek)));
+  opacity: calc(var(--p) * 2.2);
+  transform: scale(calc(.82 + var(--p) * .18));
+}
+.cd-tour--fun .cd-tour__title {
+  font-family: var(--cd-font-fun, 'Luckiest Guy', sans-serif);
+  -webkit-text-stroke: 3px #0E0A24;
+  paint-order: stroke fill;
+}
+.cd-tour--pixel .cd-tour__title { font-family: 'Pixelify Sans', monospace; font-weight: 700; text-transform: uppercase; }
+.cd-tour--poster .cd-tour__title { font-family: var(--cd-font-poster, 'Anton', sans-serif); text-transform: uppercase; }
+
+/* Arrival cover on the next page: same colour, lifts off upwards. */
+.cd-tour-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  pointer-events: none;
+  transition: transform .8s cubic-bezier(.7, 0, .2, 1), opacity .8s ease;
+}
+.cd-tour-cover.is-off { transform: translateY(-100%); opacity: .6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-tour, .cd-tour.is-on { transition: none; }
+  .cd-tour__tab b { animation: none; }
+}

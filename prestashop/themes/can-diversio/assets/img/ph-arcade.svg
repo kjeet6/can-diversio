@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Il·lustració provisional d'arcade">
+  <defs>
+    <linearGradient id="cdCabBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A1263"/>
+      <stop offset="1" stop-color="#140A33"/>
+    </linearGradient>
+    <linearGradient id="cdScreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7FE7FF"/>
+      <stop offset="1" stop-color="#2196E3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- cabinet -->
+  <path d="M104 36h112a10 10 0 0 1 10 10v160a10 10 0 0 1-10 10H104a10 10 0 0 1-10-10V46a10 10 0 0 1 10-10Z"
+        fill="url(#cdCabBody)" stroke="#7FE7FF" stroke-opacity=".55" stroke-width="3"/>
+
+  <!-- marquee -->
+  <rect x="106" y="48" width="108" height="26" rx="7" fill="#C755A5" opacity=".9"/>
+  <rect x="116" y="57" width="36" height="8" rx="4" fill="#FFC627"/>
+  <rect x="158" y="57" width="20" height="8" rx="4" fill="#ffffff" opacity=".75"/>
+
+  <!-- screen -->
+  <rect x="108" y="84" width="104" height="72" rx="9" fill="#050318"/>
+  <rect x="114" y="90" width="92" height="60" rx="6" fill="url(#cdScreen)" opacity=".28"/>
+  <!-- blocky game shapes -->
+  <rect x="126" y="102" width="14" height="14" rx="3" fill="#FFC627"/>
+  <rect x="146" y="118" width="14" height="14" rx="3" fill="#7FE7FF"/>
+  <rect x="166" y="102" width="14" height="14" rx="3" fill="#C755A5"/>
+  <rect x="126" y="134" width="54" height="8" rx="4" fill="#ffffff" opacity=".7"/>
+
+  <!-- control deck -->
+  <rect x="100" y="164" width="120" height="22" rx="8" fill="#1B0E46" stroke="#7FE7FF" stroke-opacity=".35" stroke-width="2"/>
+  <!-- joystick -->
+  <rect x="126" y="158" width="6" height="14" rx="3" fill="#ffffff" opacity=".85"/>
+  <circle cx="129" cy="156" r="8" fill="#C755A5"/>
+  <!-- buttons -->
+  <circle cx="160" cy="175" r="6" fill="#FFC627"/>
+  <circle cx="178" cy="175" r="6" fill="#7FE7FF"/>
+  <circle cx="196" cy="175" r="6" fill="#C755A5"/>
+
+  <!-- coin slot -->
+  <rect x="150" y="194" width="20" height="5" rx="2.5" fill="#7FE7FF" opacity=".6"/>
+
+  <!-- neon glints -->
+  <path d="M66 74l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#7FE7FF" opacity=".85"/>
+  <path d="M262 122l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#C755A5" opacity=".85"/>
+  <circle cx="72" cy="168" r="5" fill="#FFC627" opacity=".8"/>
+  <circle cx="252" cy="62" r="4" fill="#ffffff" opacity=".6"/>
+</svg>

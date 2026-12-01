@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Can Diversió: configurar FTP",
+      "type": "shell",
+      "command": "security add-generic-password -U -a candiver39 -s can-diversio-cdmon-ftp -w",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "new" }
+    },
+    {
+      "label": "Can Diversió: publicar production",
+      "type": "shell",
+      "command": "python3 tools/publish-production.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "new" }
+    },
+    {
+      "label": "Can Diversió: comprovar production",
+      "type": "shell",
+      "command": "python3 tools/publish-production.py --check",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "new" }
+    }
+  ]
+}

@@ -1,0 +1,747 @@
+/* ==========================================================================
+   Can Diversió — global layer (loaded on every page)
+   Design tokens, header booking CTA, mobile sticky CTA, footer.
+   Home-only styling lives in cd-home.css.
+   ========================================================================== */
+
+/* ==========================================================================
+   Web fonts — self-hosted, subset, no third-party request
+   Built by tools/build-fonts.sh. Re-run it after adding a new emoji or the
+   glyph silently falls back to the OS colour emoji font.
+
+   Fredoka    — rounded display face, used for the menu and the booking CTA.
+                SIL Open Font License 1.1.
+   Noto Emoji — monochrome outline emoji, the black line-art style. Real vector
+                glyphs rather than a sprite sheet, so they scale, recolour with
+                `color`, and stay crisp on any display.
+                SIL Open Font License 1.1.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/fredoka-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/fredoka-600.woff2') format('woff2');
+}
+
+/* Anton — tall condensed poster face for the header words, the full-screen
+   menu and section titles. SIL Open Font License 1.1 (Google Fonts, via
+   @fontsource/anton 5.1.0, latin subset — covers à é è í ï ò ó ú ü ç ·). */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/anton-400.woff2') format('woff2');
+}
+
+/* Luckiest Guy — chunky cartoon caps for the hero wordmark.
+   Apache License 2.0 (Google Fonts, via @fontsource/luckiest-guy 5.1.0). */
+@font-face {
+  font-family: 'Luckiest Guy';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/luckiest-guy-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CD Emoji';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/noto-emoji.woff2') format('woff2');
+}
+
+:root {
+  /* Brand palette, sampled from the Can Diversió badge logo ---------------- */
+  --cd-blue-300: #6FC3F0;
+  --cd-blue-400: #3EAAE8;
+  --cd-blue-500: #2196E3; /* primary */
+  --cd-blue-600: #0E7BC8;
+  --cd-blue-700: #0A5D9B;
+  --cd-navy: #072F52;
+  --cd-purple: #8A4FBE;
+  --cd-magenta: #C755A5;
+  --cd-yellow: #FFC627; /* call to action */
+  --cd-yellow-dark: #E8AE00;
+  --cd-cream: #FFF8EE;
+  --cd-ink: #0B1B2B;
+  --cd-ink-60: rgba(11, 27, 43, .62);
+  --cd-white: #fff;
+
+  /* Friendly rounded type for the children's venue. Native macOS fonts
+     load instantly; Nunito/ui-rounded provide safe fallbacks elsewhere. */
+  --cd-font-family: "Arial Rounded MT Bold", "Avenir Next Rounded", "Nunito", ui-rounded, system-ui, sans-serif;
+  --bs-body-font-family: var(--cd-font-family);
+
+  /* Type scale — fluid, so tablet never needs its own breakpoint ---------- */
+  --cd-fs-display: clamp(2.75rem, 8.5vw, 6.5rem);
+  --cd-fs-h2: clamp(2rem, 5.2vw, 4rem);
+  --cd-fs-h3: clamp(1.35rem, 2.4vw, 1.9rem);
+  --cd-fs-lead: clamp(1.05rem, 1.6vw, 1.35rem);
+
+  /* Rounded display face for the menu and CTAs. Inter (from the parent theme)
+     stays the reading face — a rounded font across long copy gets tiring. */
+  --cd-font-display: 'Fredoka', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  /* Monochrome emoji first, OS colour emoji as the fallback for any glyph the
+     subset does not carry. */
+  /* Poster face: header words, full-screen menu, hero pill. */
+  --cd-font-poster: 'Anton', 'Impact', 'Arial Narrow Bold', sans-serif;
+  /* Fun face: the hero wordmark. */
+  --cd-font-fun: 'Luckiest Guy', var(--cd-font-poster);
+  --cd-font-emoji: 'CD Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+
+  --cd-radius: 22px;
+  --cd-radius-lg: 34px;
+
+  --cd-ease: cubic-bezier(.22, .61, .36, 1);
+  --cd-dur: .55s;
+
+  /* Height of the mobile sticky CTA bar, consumed as bottom padding ------- */
+  --cd-sticky-cta-h: 0px;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--cd-font-family);
+}
+
+/* ==========================================================================
+   One-per-session site intro
+   Hidden by default: the tiny inline guard in header.tpl exposes it only when
+   motion is allowed and the session has not seen it yet.
+   ========================================================================== */
+
+.cd-site-intro {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  opacity: 1;
+  transition: opacity .42s var(--cd-ease);
+}
+
+.cd-intro-pending .cd-site-intro { display: flex; }
+body.cd-intro-active { overflow: hidden; }
+
+.cd-site-intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cd-site-intro__video {
+  display: block;
+  width: min(92vw, 560px);
+  height: auto;
+  max-height: 92svh;
+  object-fit: contain;
+  clip-path: circle(50% at 50% 50%);
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity .18s ease-out, transform 3.6s var(--cd-ease);
+}
+
+.cd-site-intro.is-playing .cd-site-intro__video {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cd-site-intro__skip {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  padding: .65rem 1rem;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .42);
+  color: #fff;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.cd-site-intro__skip:hover,
+.cd-site-intro__skip:focus-visible { background: rgba(255, 255, 255, .16); }
+.cd-site-intro__skip:focus-visible { outline: 2px solid var(--cd-yellow); outline-offset: 3px; }
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.cd-btn {
+  --cd-btn-bg: var(--cd-yellow);
+  --cd-btn-fg: var(--cd-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  padding: .95em 1.9em;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--cd-btn-bg);
+  color: var(--cd-btn-fg);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s var(--cd-ease), box-shadow .2s var(--cd-ease),
+    background-color .2s var(--cd-ease), color .2s var(--cd-ease);
+  will-change: transform;
+}
+
+.cd-btn:hover,
+.cd-btn:focus-visible {
+  color: var(--cd-btn-fg);
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px -8px rgba(7, 47, 82, .45);
+}
+
+.cd-btn:active { transform: translateY(0); }
+
+.cd-btn:focus-visible {
+  outline: 3px solid var(--cd-navy);
+  outline-offset: 3px;
+}
+
+.cd-btn--lg {
+  padding: 1.15em 2.4em;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+}
+
+.cd-btn--ghost {
+  --cd-btn-bg: transparent;
+  --cd-btn-fg: var(--cd-white);
+  border-color: rgba(255, 255, 255, .7);
+  backdrop-filter: blur(6px);
+}
+
+.cd-btn--ghost:hover,
+.cd-btn--ghost:focus-visible {
+  --cd-btn-bg: rgba(255, 255, 255, .16);
+  border-color: var(--cd-white);
+}
+
+.cd-btn--ghost:focus-visible { outline-color: var(--cd-white); }
+
+.cd-btn--navy {
+  --cd-btn-bg: var(--cd-navy);
+  --cd-btn-fg: var(--cd-white);
+}
+
+.cd-btn--outline-ink {
+  --cd-btn-bg: transparent;
+  --cd-btn-fg: var(--cd-navy);
+  border-color: rgba(7, 47, 82, .28);
+}
+
+.cd-btn--outline-ink:hover,
+.cd-btn--outline-ink:focus-visible {
+  --cd-btn-bg: rgba(7, 47, 82, .06);
+  border-color: var(--cd-navy);
+}
+
+/* Header bar and full-screen menu: see cd-nav.css. */
+
+/* ==========================================================================
+   Menu typography
+   The rounded face is what makes the navigation read as a family venue rather
+   than a shop. Kept to the menu and the buttons: body copy stays on Inter.
+   ========================================================================== */
+
+.ps-mainmenu__tree-link,
+.ps-mainmenu .menu__link,
+.ps-mainmenu .menu__title,
+.ps-mainmenu__tree-item {
+  font-family: var(--cd-font-display);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.ps-mainmenu__tree-link {
+  font-size: 1.05rem;
+}
+
+.cd-btn { font-family: var(--cd-font-display); }
+
+/* ==========================================================================
+   Main menu emojis
+   Rendered by modules/ps_mainmenu/ps_mainmenu.tpl, which wraps the emoji in its
+   own span so it can move independently of the label. Purely decorative:
+   aria-hidden in the markup, so screen readers only ever hear the label.
+   ========================================================================== */
+
+/* One rule for every emoji in the theme: menu items, page cards and the
+   contact activity chooser. */
+.cd-menu-emoji,
+.cd-card__icon,
+.cd-chooser__emoji {
+  font-family: var(--cd-font-emoji);
+  font-variant-emoji: text;   /* ask for the monochrome presentation */
+  font-weight: 500;
+}
+
+.cd-menu-emoji {
+  display: inline-block;
+  margin-right: .45em;
+  font-size: 1.1em;
+  line-height: 1;
+  /* transform-only, so hovering never reflows the menu bar */
+  transform: translate3d(0, 0, 0);
+  transition: transform .35s var(--cd-ease);
+  will-change: transform;
+}
+
+.cd-menu-text { display: inline-block; }
+
+/* Desktop: the emoji hops and tilts while the pointer is on the link. */
+.ps-mainmenu__tree-link:hover .cd-menu-emoji,
+.ps-mainmenu__tree-link:focus-visible .cd-menu-emoji,
+.ps-mainmenu__tree-item:hover .cd-menu-emoji,
+.menu__link:hover .cd-menu-emoji,
+.menu__link:focus-visible .cd-menu-emoji {
+  animation: cd-emoji-hop .6s var(--cd-ease);
+}
+
+/* The current page keeps a gentle idle sway so the active item reads at a glance. */
+.ps-mainmenu__tree-item.current .cd-menu-emoji,
+li.current > .menu__link .cd-menu-emoji {
+  animation: cd-emoji-sway 2.8s ease-in-out infinite;
+}
+
+@keyframes cd-emoji-hop {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  30%  { transform: translate3d(0, -6px, 0) rotate(-12deg) scale(1.18); }
+  55%  { transform: translate3d(0, 1px, 0) rotate(8deg) scale(.96); }
+  78%  { transform: translate3d(0, -2px, 0) rotate(-4deg) scale(1.06); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes cd-emoji-sway {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-5deg); }
+  50%      { transform: translate3d(0, -2px, 0) rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-menu-emoji,
+  .ps-mainmenu__tree-link:hover .cd-menu-emoji,
+  .ps-mainmenu__tree-link:focus-visible .cd-menu-emoji,
+  .ps-mainmenu__tree-item:hover .cd-menu-emoji,
+  .ps-mainmenu__tree-item.current .cd-menu-emoji,
+  .menu__link:hover .cd-menu-emoji,
+  .menu__link:focus-visible .cd-menu-emoji,
+  li.current > .menu__link .cd-menu-emoji {
+    animation: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Mobile sticky booking CTA
+   Most bookings come from a phone, so the CTA is always one thumb away.
+   Rendered in index.tpl; only ever visible below md.
+   ========================================================================== */
+
+.cd-sticky-cta {
+  position: fixed;
+  z-index: 1030;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: none;
+  align-items: center;
+  gap: .75rem;
+  padding: .6rem .6rem .6rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(7, 47, 82, .93);
+  box-shadow: 0 12px 34px -10px rgba(7, 47, 82, .7);
+  backdrop-filter: blur(10px);
+  transform: translateY(150%);
+  transition: transform .4s var(--cd-ease);
+}
+
+.cd-sticky-cta.is-visible { transform: translateY(0); }
+
+.cd-sticky-cta__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cd-sticky-cta .cd-btn {
+  flex: 0 0 auto;
+  padding: .75em 1.3em;
+  font-size: .92rem;
+}
+
+@media (max-width: 767.98px) {
+  .cd-sticky-cta { display: flex; }
+  body.cd-has-sticky-cta { --cd-sticky-cta-h: 76px; }
+  body.cd-has-sticky-cta #footer { padding-bottom: var(--cd-sticky-cta-h); }
+}
+
+/* ==========================================================================
+   Footer — wave, giant wordmark, menu links, info stickers
+   Markup: templates/_partials/footer.tpl
+   ========================================================================== */
+
+/* The footer is pulled up by the wave's height, so the wave overlaps the
+   last section instead of sitting on a blank strip. */
+#footer {
+  position: relative;
+  z-index: 5;
+  margin-top: calc(clamp(50px, 6vw, 90px) * -1);
+  padding: 0;
+  background: transparent;
+}
+
+.cd-footer {
+  position: relative;
+  margin-top: 0;
+  padding: clamp(5rem, 10vw, 7rem) 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: transparent;
+}
+
+/* The wave spills up over whatever section ends the page. */
+.cd-footer__wave {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(50px, 6vw, 90px);
+  fill: #6B3FB0;
+}
+
+.cd-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: clamp(49px, 6vw - 1px, 89px) 0 0;
+  background:
+    radial-gradient(60% 50% at 15% 30%, rgba(33, 150, 227, .55), transparent 70%),
+    radial-gradient(55% 45% at 85% 70%, rgba(199, 85, 165, .45), transparent 70%),
+    linear-gradient(180deg, #6B3FB0 0%, #3A1C7A 100%);
+}
+
+.cd-footer a { color: #fff; text-decoration: none; }
+.cd-footer a:focus-visible { outline: 3px solid var(--cd-yellow); outline-offset: 3px; border-radius: 6px; }
+
+.cd-footer__stickers { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+
+.cd-footer__sticker {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--w);
+  height: auto;
+  overflow: visible;
+  translate: -50% -50%;
+  filter: drop-shadow(0 10px 10px rgba(10, 4, 40, .35));
+  animation: cd-foot-bob var(--t) ease-in-out infinite alternate;
+}
+
+@keyframes cd-foot-bob {
+  from { transform: translateY(-8px) rotate(var(--r)); }
+  to   { transform: translateY(10px) rotate(calc(var(--r) * -1)); }
+}
+
+.cd-footer__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 0 1.25rem 3rem;
+  text-align: center;
+}
+
+/* Giant 3D wordmark — the same treatment as the home hero. */
+.cd-footer__mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #0096DA !important;
+  color: color(display-p3 .016 .576 .835) !important;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(3rem, 10vw, 8rem);
+  line-height: .9;
+  text-transform: uppercase;
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.cd-footer__mark span {
+  display: block;
+  -webkit-text-stroke: .1em #000;
+  paint-order: stroke fill;
+  text-shadow: 0 .03em 0 #000, 0 .06em 0 #000, 0 .09em 0 #000;
+  filter:
+    drop-shadow(.045em 0 0 #fff) drop-shadow(-.045em 0 0 #fff)
+    drop-shadow(0 .045em 0 #fff) drop-shadow(0 -.045em 0 #fff)
+    drop-shadow(0 .14em .12em rgba(10, 4, 40, .4));
+  transform: rotate(-3deg);
+}
+
+.cd-footer__mark span:first-child { font-size: .6em; color: var(--cd-yellow); }
+.cd-footer__mark:hover { transform: scale(1.04) rotate(1deg); }
+
+.cd-footer__tagline { margin: -.5rem 0 0; font-size: 1.1rem; font-weight: 700; opacity: .9; }
+
+.cd-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.cd-footer__nav a {
+  font-family: var(--cd-font-poster);
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 rgba(20, 8, 60, .45);
+  transition: color .2s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.cd-footer__nav a:hover,
+.cd-footer__nav a:focus-visible { color: var(--cd-yellow); transform: rotate(-3deg) scale(1.06); }
+
+.cd-footer__info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.cd-footer__chip {
+  display: grid;
+  gap: .35rem;
+  min-width: 180px;
+  padding: .85rem 1.1rem;
+  border: 3px solid #1B0F4A;
+  border-radius: 18px;
+  background: var(--c);
+  color: #1B0F4A;
+  box-shadow: 5px 5px 0 #1B0F4A;
+  rotate: var(--r);
+  transition: rotate .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.cd-footer__chip:hover { rotate: 0deg; }
+.cd-footer__chip strong { font-family: var(--cd-font-fun); font-size: 1.2rem; font-weight: 400; text-transform: uppercase; }
+.cd-footer__chip--fb,
+.cd-footer a.cd-footer__chip--fb { color: #fff; }
+
+.cd-footer__cta {
+  padding: .9em 2em;
+  border-radius: 999px;
+  background: var(--cd-yellow);
+  color: #1B0F4A !important;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 #1B0F4A;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease;
+}
+
+.cd-footer__cta:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #1B0F4A; }
+
+.cd-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1240px, 100% - 2.5rem);
+  margin: 0 auto;
+  padding: 1.25rem 0 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, .2);
+  font-size: .85rem;
+}
+
+.cd-footer__legal p { margin: 0; opacity: .8; }
+
+.cd-footer__legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cd-footer__legal a { opacity: .85; }
+.cd-footer__legal a:hover { opacity: 1; text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-footer__sticker { animation: none; }
+}
+
+/* ==========================================================================
+   Custom cursor: a little rocket + stardust — behaviour in cd-nav.js
+   ========================================================================== */
+
+.cd-cursor-on,
+.cd-cursor-on * { cursor: none !important; }
+
+.cd-cursor-on input:not([type="range"]):not([type="radio"]):not([type="checkbox"]):not([type="button"]):not([type="submit"]),
+.cd-cursor-on textarea,
+.cd-cursor-on [contenteditable="true"] { cursor: text !important; }
+
+.cd-cursor-trail {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.cd-cursor {
+  position: fixed;
+  z-index: 100001;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+
+.cd-cursor-on .cd-cursor { opacity: 1; }
+.cd-cursor-out .cd-cursor,
+.cd-cursor-text .cd-cursor { opacity: 0; }
+
+/* The ship: tip of the nose sits on the pointer's hotspot. */
+.cd-cursor__ship {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 36px;
+  margin: -6px 0 0 -11px;
+  transform-origin: 50% 6px;
+  transform: rotate(var(--a, 0deg)) scale(1);
+  transition: scale .3s cubic-bezier(.34, 1.56, .64, 1);
+  filter: drop-shadow(0 3px 4px rgba(10, 4, 40, .35));
+}
+
+.cd-cursor__rocket { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.cd-cursor__flame {
+  position: absolute;
+  top: 86%;
+  left: 50%;
+  width: 12px;
+  height: 18px;
+  margin-left: -6px;
+  transform-origin: 50% 0;
+  transform: scaleY(calc(.25 + var(--thrust, 0) * 1.1));
+  opacity: calc(.3 + var(--thrust, 0));
+  animation: cd-flicker .12s steps(2) infinite alternate;
+}
+
+@keyframes cd-flicker { to { scale: .85 1; } }
+
+/* Over something clickable: the ship grows and a ring pulses around it. */
+.cd-cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 2px dashed #F25FC6;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.cd-cursor-hot .cd-cursor__ring { opacity: 1; transform: scale(1); animation: cd-ring-spin 4s linear infinite; }
+.cd-cursor-hot .cd-cursor__ship { scale: 1.35; }
+.cd-cursor-down .cd-cursor__ship { scale: .85; }
+
+@keyframes cd-ring-spin { to { rotate: 360deg; } }
+
+/* --------------------------------------------------------------------------
+   TEMPORARY MARKER — content the shop has not supplied yet.
+   Search the project for `cd-pending` to find every one of these and delete
+   the element once the real data / photo is in place.
+   -------------------------------------------------------------------------- */
+.cd-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: .3em .7em;
+  border: 1px dashed currentColor;
+  border-radius: 999px;
+  opacity: .75;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.cd-pending::before { content: "⚠"; }
+
+/* ==========================================================================
+   Reduced motion — global opt-out
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-site-intro { display: none !important; }
+  .cd-btn,
+  .cd-sticky-cta {
+    transition: none;
+  }
+  .cd-btn:hover,
+  .cd-btn:focus-visible { transform: none; }
+  .cd-sticky-cta { transform: translateY(0); }
+}
+
+/* The desktop menu used to be hidden here because ps_mainmenu was still
+   serving the PrestaShop demo categories. It now serves the real pages
+   (Qui som / Planeta Màgic / Contacte), so the menu is shown again — see the
+   header layout block above, which centres it. */
+@layer utilities {
+  /* Temporarily hidden for launch. Remove this block to restore contact,
+     search, customer login and cart without changing module configuration. */
+  #_desktop_ps_contactinfo,
+  #_desktop_ps_customersignin,
+  #_desktop_ps_shoppingcart,
+  #_desktop_ps_searchbar,
+  #_mobile_ps_customersignin,
+  #_mobile_ps_shoppingcart,
+  #_mobile_ps_searchbar {
+    display: none !important;
+  }
+}

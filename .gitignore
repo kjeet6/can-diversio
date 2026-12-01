@@ -1,0 +1,45 @@
+# Local secrets
+.env
+
+# macOS and editor files
+.DS_Store
+.playwright-cli/
+.idea/
+.vscode/*
+!.vscode/tasks.json
+
+# PrestaShop core and generated files are supplied by the Docker image.
+prestashop/*
+
+# Keep custom development code versionable.
+!prestashop/themes/
+prestashop/themes/*
+!prestashop/themes/can-diversio/
+!prestashop/themes/can-diversio/**
+
+!prestashop/modules/
+prestashop/modules/*
+!prestashop/modules/candiversio*/
+!prestashop/modules/candiversio*/**
+
+# Runtime artifacts
+prestashop/var/cache/
+prestashop/var/logs/
+prestashop/img/tmp/
+prestashop/upload/
+prestashop/download/
+*.log
+
+# Local exports and generated media
+sites/
+work/
+output/
+/img/
+*.zip
+*.pdf
+__pycache__/
+
+# Track the site logo used by the static export.
+!prestashop/img/
+prestashop/img/*
+!prestashop/img/logo.png

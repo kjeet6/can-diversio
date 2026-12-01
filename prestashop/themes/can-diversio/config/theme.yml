@@ -1,0 +1,145 @@
+name: can-diversio
+display_name: Can Diversió
+version: 1.0.0
+parent: hummingbird
+
+author:
+  name: "Can Diversió"
+  email: ""
+  url: ""
+
+# NOTE ON INHERITANCE
+# PrestaShop merges the parent theme.yml with this one using a SHALLOW array_merge
+# (src/Core/Addon/Theme/Theme.php:67). Any top-level key declared here REPLACES the
+# parent's key entirely — it is not merged recursively.
+# That is why `meta`, `global_settings`, `theme_settings` and `dependencies` are
+# deliberately NOT redeclared: they are inherited from hummingbird as-is, so image
+# types, layouts and module hooks keep working exactly like the parent theme.
+
+# !! AFTER EDITING THIS FILE, DELETE config/themes/can-diversio/shop1.json !!
+# PrestaShop caches the parsed theme.yml into that JSON file the first time it
+# reads it (src/Core/Addon/Theme/ThemeRepository.php:60) and never checks the
+# yml's modification time again, so edits here are silently ignored until the
+# JSON is removed. `php bin/console cache:clear` does NOT remove it.
+#   rm prestashop/config/themes/can-diversio/shop*.json
+
+assets:
+  # Serves theme.css / theme.js / fonts from hummingbird, and exposes this child's
+  # own files under $urls.child_theme_assets in the templates.
+  use_parent_assets: true
+
+  css:
+    all:
+      - id: cd-global
+        path: assets/css/cd-global.css
+        media: all
+        priority: 150
+      - id: cd-nav
+        path: assets/css/cd-nav.css
+        media: all
+        priority: 155
+    index:
+      - id: cd-home
+        path: assets/css/cd-home.css
+        media: all
+        priority: 160
+    # Inner pages: Qui som / Planeta Màgic (cms) and Contacte (contact).
+    cms:
+      - id: cd-pages
+        path: assets/css/cd-pages.css
+        media: all
+        priority: 160
+      - id: cd-parc
+        path: assets/css/cd-parc.css
+        media: all
+        priority: 170
+      - id: cd-quisom
+        path: assets/css/cd-quisom.css
+        media: all
+        priority: 170
+      - id: cd-launch
+        path: assets/css/cd-launch.css
+        media: all
+        priority: 171
+      - id: cd-preus
+        path: assets/css/cd-preus.css
+        media: all
+        priority: 170
+      - id: cd-bolera
+        path: assets/css/cd-bolera.css
+        media: all
+        priority: 170
+    contact:
+      - id: cd-pages
+        path: assets/css/cd-pages.css
+        media: all
+        priority: 160
+      - id: cd-contact
+        path: assets/css/cd-contact.css
+        media: all
+        priority: 170
+
+  js:
+    all:
+      - id: cd-nav
+        path: assets/js/cd-nav.js
+        position: bottom
+        priority: 150
+        attribute: defer
+    index:
+      - id: cd-home
+        path: assets/js/cd-home.js
+        position: bottom
+        priority: 160
+        attribute: defer
+    cms:
+      - id: cd-pages
+        path: assets/js/cd-pages.js
+        position: bottom
+        priority: 160
+        attribute: defer
+      - id: lenis
+        path: assets/js/vendor/lenis-1.1.13.min.js
+        position: bottom
+        priority: 165
+        attribute: defer
+      - id: cd-parc
+        path: assets/js/cd-parc.js
+        position: bottom
+        priority: 170
+        attribute: defer
+      - id: cd-quisom
+        path: assets/js/cd-quisom.js
+        position: bottom
+        priority: 170
+        attribute: defer
+      - id: cd-launch
+        path: assets/css/cd-launch.css
+        media: all
+        priority: 171
+      - id: cd-preus
+        path: assets/js/cd-preus.js
+        position: bottom
+        priority: 170
+        attribute: defer
+      - id: cd-bolera
+        path: assets/js/cd-bolera.js
+        position: bottom
+        priority: 170
+        attribute: defer
+    contact:
+      - id: cd-pages
+        path: assets/js/cd-pages.js
+        position: bottom
+        priority: 160
+        attribute: defer
+      - id: lenis
+        path: assets/js/vendor/lenis-1.1.13.min.js
+        position: bottom
+        priority: 165
+        attribute: defer
+      - id: cd-contact
+        path: assets/js/cd-contact.js
+        position: bottom
+        priority: 170
+        attribute: defer

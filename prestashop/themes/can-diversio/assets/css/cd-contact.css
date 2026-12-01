@@ -1,0 +1,531 @@
+/* ==========================================================================
+   Can Diversió — CONTACTE
+   Markup: templates/contact.tpl · Behaviour: assets/js/cd-contact.js
+   Scoped to .cd-ct. The #xarxes signpost keeps its rules in cd-pages.css.
+   ========================================================================== */
+
+#center-column.cd-ct {
+  --ct-ink: #1B0F4A;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  overflow-x: clip;
+  color: var(--ct-ink);
+}
+
+/* Full-bleed: the transparent header bar floats over the hero. */
+body#contact main { padding-top: 0; }
+.cd-ct .page-content { gap: 0; padding: 0; }
+.ct-defs { position: absolute; }
+
+.ct-wrap { width: min(1100px, 100% - 2.5rem); margin-inline: auto; }
+
+.ct-h2 {
+  margin: 0 0 2rem;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  font-weight: 400;
+  line-height: .95;
+  text-transform: uppercase;
+}
+
+/* Lenis base styles */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* ==========================================================================
+   1. HERO
+   ========================================================================== */
+
+.ct-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--cd-bar-h, 5rem) + 2rem) 1.25rem 8rem;
+  overflow: hidden;
+  background: #C755A5;
+  color: #fff;
+  text-align: center;
+  isolation: isolate;
+}
+
+.ct-hero__copy { position: relative; z-index: 1; }
+
+.ct-title {
+  margin: 0 0 1.75rem;
+  color: #FFF6E8;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(4rem, 15vw, 13rem);
+  font-weight: 400;
+  line-height: .85;
+  text-transform: uppercase;
+}
+
+.ct-title span {
+  display: inline-block;
+  -webkit-text-stroke: .08em #000;
+  paint-order: stroke fill;
+  text-shadow: 0 .03em 0 #000, 0 .06em 0 #000, 0 .09em 0 #000;
+  filter: drop-shadow(0 .1em .08em rgba(10, 4, 40, .35));
+  animation: ct-wobble 3s ease-in-out infinite alternate;
+}
+
+@keyframes ct-wobble {
+  from { transform: rotate(-3deg); }
+  to   { transform: rotate(2deg) translateY(-8px); }
+}
+
+.ct-hero__sub {
+  max-width: 34ch;
+  margin: 0 auto 2.25rem;
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ct-pill {
+  display: inline-block;
+  padding: .8em 1.8em;
+  border-radius: 999px;
+  background: #E9FF70;
+  color: var(--ct-ink);
+  font-family: var(--cd-font-poster);
+  font-size: 1.2rem;
+  letter-spacing: .08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 var(--ct-ink);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease;
+}
+
+.ct-pill:hover,
+.ct-pill:focus-visible { color: var(--ct-ink); transform: translateY(-3px); box-shadow: 0 8px 0 var(--ct-ink); }
+
+.ct-hero__floats { position: absolute; inset: 0; pointer-events: none; }
+
+.ct-float {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: clamp(calc(var(--w) * .5px), calc(var(--w) * 1vw / 14.4), calc(var(--w) * 1px));
+  height: auto;
+  overflow: visible;
+  translate: -50% -50%;
+  filter: drop-shadow(0 12px 14px rgba(10, 4, 40, .3));
+  animation: ct-bob var(--t) ease-in-out infinite alternate;
+}
+
+@keyframes ct-bob {
+  from { transform: translateY(-10px) rotate(var(--r)); }
+  to   { transform: translateY(12px) rotate(calc(var(--r) * -1)); }
+}
+
+/* --- Section seams: no straight lines between blocks ------------------- */
+
+.ct-seam { position: absolute; z-index: 3; right: 0; bottom: -1px; left: 0; pointer-events: none; }
+
+/* Hero → sky: the sky rises in as a soft wave. */
+.ct-seam--sky {
+  width: 100%;
+  height: clamp(50px, 7vw, 110px);
+  fill: #5FC4F5;
+}
+
+/* Sky → #xarxes: a bank of clouds that turns into the cream. */
+.ct-seam--clouds {
+  height: clamp(70px, 14vh, 140px);
+  background:
+    radial-gradient(closest-side at 8% 70%, #FFE6C1 0 95%, transparent),
+    radial-gradient(closest-side at 26% 60%, #FFE6C1 0 95%, transparent),
+    radial-gradient(closest-side at 46% 75%, #FFE6C1 0 95%, transparent),
+    radial-gradient(closest-side at 66% 58%, #FFE6C1 0 95%, transparent),
+    radial-gradient(closest-side at 86% 72%, #FFE6C1 0 95%, transparent),
+    linear-gradient(transparent 62%, #FFE6C1 62%);
+  background-size: 30% 140%, 30% 150%, 30% 140%, 30% 150%, 30% 140%, 100% 100%;
+  background-repeat: no-repeat;
+  filter: blur(2px);
+}
+
+/* #xarxes → letter: a scalloped edge hanging over the stripes. */
+.cs-social { position: relative; z-index: 2; overflow: visible; }
+.cs-social .cs-bg { overflow: hidden; }
+
+.cs-social::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -28px;
+  left: 0;
+  height: 30px;
+  background: inherit;
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 70%, transparent 71%) 0 0 / 60px 30px repeat-x;
+          mask: radial-gradient(circle at 50% 0, #000 70%, transparent 71%) 0 0 / 60px 30px repeat-x;
+  pointer-events: none;
+}
+
+.ct-flight { overflow: hidden; }
+
+/* ==========================================================================
+   2. EL VOL — scroll-driven paper plane (cd-contact.js writes --fp)
+   ========================================================================== */
+
+.ct-flight { position: relative; }
+
+/* Mini version: one short strip, the plane loops on its own. */
+.ct-flight__stick {
+  position: relative;
+  height: clamp(380px, 52vh, 480px);
+  overflow: hidden;
+  background:
+    radial-gradient(closest-side at 12% 80%, #fff 0 60%, transparent) 0 0 / 30% 40% no-repeat,
+    radial-gradient(closest-side at 80% 90%, #fff 0 60%, transparent) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, #5FC4F5 0%, #A8E2FF 70%, #E6F7FF 100%);
+}
+
+.ct-flight__title {
+  position: absolute;
+  z-index: 2;
+  top: 1.5rem;
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: #fff;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 400;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: .06em .07em 0 var(--ct-ink);
+}
+
+.ct-sky {
+  position: absolute;
+  top: 9.5rem;
+  right: 4%;
+  bottom: 1.5rem;
+  left: 4%;
+}
+
+.ct-route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ct-route__path,
+.ct-route__done {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ct-route__path {
+  stroke: rgba(255, 255, 255, .9);
+  stroke-width: 4px;
+  stroke-dasharray: 2 14;
+}
+
+/* The flown part of the route, drawn in as you scroll. */
+.ct-route__done {
+  stroke: var(--ct-ink);
+  stroke-width: 6px;
+  opacity: .6;
+  /* pathLength="1" in the markup; cd-contact.js sets the drawn fraction. */
+  stroke-dasharray: 0 1;
+  vector-effect: none;
+}
+
+.ct-stops { margin: 0; padding: 0; list-style: none; }
+
+.ct-stop {
+  position: absolute;
+  z-index: 1;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  gap: .3rem;
+  width: clamp(150px, 17vw, 220px);
+  padding: .8rem .9rem .9rem;
+  border: 3px solid var(--ct-ink);
+  border-radius: 16px;
+  font-size: .9rem;
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--ct-ink);
+  text-align: center;
+  translate: -50% calc(-100% - 2rem);
+  opacity: 0;
+  transform: scale(.6) rotate(-6deg);
+  transition: opacity .3s ease, transform .55s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.ct-stop.is-on { opacity: 1; transform: none; }
+
+.ct-stop:nth-child(2) { translate: -50% calc(-100% - 1.25rem); }
+
+.ct-stop__n {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border: 4px solid var(--ct-ink);
+  border-radius: 50%;
+  background: #E9FF70;
+  font-family: var(--cd-font-fun);
+  font-size: 1.4rem;
+}
+
+.ct-stop strong {
+  margin-top: .4rem;
+  color: #C755A5;
+  font-family: var(--cd-font-fun);
+  font-size: 1.25rem;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.ct-stop span:last-child { font-weight: 600; line-height: 1.4; }
+
+.ct-plane {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: clamp(48px, 5vw, 76px);
+  transform: translate3d(var(--px, -200px), var(--py, 0), 0) translate(-50%, -50%) rotate(var(--pa, 0deg));
+  will-change: transform;
+}
+
+.ct-plane svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 8px rgba(10, 4, 40, .3));
+}
+
+/* ==========================================================================
+   4. LA CARTA — the form in a stamped letter
+   ========================================================================== */
+
+.ct-letter-sec {
+  padding: clamp(4rem, 10vh, 7rem) 0;
+  background:
+    repeating-linear-gradient(-45deg, #FFE6C1 0 22px, #FFF2DF 22px 44px);
+}
+
+.ct-letter-grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+  width: min(1240px, 100% - 2.5rem);
+}
+
+@media (min-width: 992px) {
+  .ct-letter-grid { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+
+.ct-letter {
+  position: relative;
+  margin: 0;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  border: 4px solid var(--ct-ink);
+  border-radius: 10px;
+  /* Airmail edge */
+  background:
+    repeating-linear-gradient(-45deg, #E5304B 0 14px, #fff 14px 28px, #2196E3 28px 42px, #fff 42px 56px) border-box,
+    #fff padding-box;
+  background-clip: border-box;
+  box-shadow: 10px 10px 0 var(--ct-ink);
+}
+
+.ct-letter::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 12px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 38px, rgba(33, 150, 227, .12) 38px 40px),
+    #FFFDF7;
+}
+
+.ct-letter > * { position: relative; z-index: 1; }
+
+.ct-letter__stamp {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 108px;
+  padding: 6px;
+  border: 3px dashed var(--ct-ink);
+  background: #E9FF70;
+  font-family: var(--cd-font-fun);
+  font-size: .95rem;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(8deg);
+}
+
+.ct-letter__stamp span:last-child { color: #C755A5; }
+
+.ct-letter__title {
+  margin: 0 120px 1rem 0;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.ct-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 110px 1.5rem 0;
+}
+
+.ct-tags__label { margin-right: .25rem; font-weight: 800; }
+
+.ct-tag {
+  padding: .5em 1em;
+  border: 3px solid var(--ct-ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ct-ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ct-ink);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease;
+}
+
+.ct-tag:hover { transform: translateY(-2px); }
+.ct-tag.is-on { background: #E9FF70; transform: translateY(-2px) rotate(-2deg); }
+.ct-tag:focus-visible { outline: 3px solid #C755A5; outline-offset: 3px; }
+
+/* --- PrestaShop's contact form, restyled -------------------------------- */
+
+.ct-form .page-title-section { display: none; }
+.ct-form .mb-3:has(input[type="file"]) { display: none; }
+
+.ct-form .form-label {
+  font-family: var(--cd-font-poster);
+  font-size: 1.05rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.ct-form .form-control,
+.ct-form .form-select {
+  padding: .85em 1em;
+  border: 3px solid var(--ct-ink);
+  border-radius: 14px;
+  background-color: #fff;
+  font-size: 1.05rem;
+  box-shadow: 4px 4px 0 rgba(27, 15, 74, .15);
+}
+
+.ct-form .form-control:focus,
+.ct-form .form-select:focus {
+  border-color: #C755A5;
+  box-shadow: 4px 4px 0 rgba(199, 85, 165, .35);
+}
+
+.ct-form textarea.form-control { min-height: 9rem; }
+
+.ct-form .buttons-wrapper { margin-top: 1rem; }
+
+.ct-form .btn-primary {
+  padding: .9em 2em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cd-yellow);
+  color: var(--ct-ink);
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 var(--ct-ink);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease;
+}
+
+.ct-form .btn-primary:hover,
+.ct-form .btn-primary:focus-visible {
+  background: var(--cd-yellow);
+  color: var(--ct-ink);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 var(--ct-ink);
+}
+
+.ct-form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ct-form__privacy { font-size: .85rem; line-height: 1.45; }
+.ct-form__status { padding: .8rem 1rem; border: 2px solid #278253; border-radius: 12px; background: #e8ffe8; font-weight: 700; }
+.ct-form__status--error { border-color: #b92e4b; background: #ffe7ea; }
+
+/* Flying-off animation on send (cd-contact.js adds .is-sent) */
+.ct-letter.is-sent { animation: ct-send .9s cubic-bezier(.6, 0, .9, .4) forwards; }
+
+@keyframes ct-send {
+  30%  { transform: scale(.96) rotate(-2deg); }
+  100% { transform: translate(40vw, -60vh) scale(.3) rotate(20deg); opacity: 0; }
+}
+
+/* --- On som: stickers beside the letter -------------------------------- */
+
+.ct-info { display: grid; gap: 1.25rem; }
+
+.ct-info__title {
+  margin: 0 0 .25rem;
+  font-family: var(--cd-font-fun);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 400;
+  line-height: .95;
+  text-transform: uppercase;
+}
+
+.ct-sticker {
+  display: grid;
+  gap: .5rem;
+  padding: 1.2rem 1.3rem;
+  border: 4px solid var(--ct-ink);
+  border-radius: 20px;
+  background: var(--c);
+  box-shadow: 6px 6px 0 var(--ct-ink);
+  rotate: var(--r);
+  transition: rotate .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.ct-sticker:hover { rotate: 0deg; }
+.ct-sticker strong { font-family: var(--cd-font-fun); font-size: 1.3rem; font-weight: 400; text-transform: uppercase; }
+
+.ct-shopinfo:not(:has(*)) { display: none; }
+
+/* ==========================================================================
+   Small screens / reduced motion
+   ========================================================================== */
+
+@media (max-width: 767.98px) {
+  .ct-flight__stick { height: 520px; }
+  .ct-stop { width: 40vw; font-size: .8rem; }
+  .ct-stop span:last-child { display: none; }
+  .ct-tags { margin-right: 0; }
+  .ct-letter__title { margin-right: 0; }
+  .ct-letter__stamp { width: 70px; height: 84px; top: -20px; right: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-title span, .ct-float { animation: none; }
+  .ct-flight__stick { height: auto; padding: 6rem 1rem 3rem; display: grid; gap: 2rem; }
+  .ct-route, .ct-plane { display: none; }
+  .ct-stop { position: relative; top: auto; left: auto; translate: none; opacity: 1; transform: none; margin: 0 auto; }
+}

@@ -158,6 +158,32 @@ RewriteEngine On
 RewriteCond %{{HTTP_HOST}} !^candiversio\\.cat$ [NC]
 RewriteRule ^(.*)$ {BASE}/$1 [R=301,L]
 
+# Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/xml text/plain
+</IfModule>
+
+# Browser caching (hashed theme bundles never change; media/fonts change rarely)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType font/woff "access plus 1 year"
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType video/mp4 "access plus 6 months"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\\.(css|js|woff2?|webp|jpe?g|png|svg|mp4)$">
+    Header set Cache-Control "public, max-age=15552000"
+  </FilesMatch>
+</IfModule>
+
 # Removed legal pages
 Redirect 301 /content/2-legal-notice/ /
 Redirect 301 /content/3-terms-and-conditions-of-use/ /

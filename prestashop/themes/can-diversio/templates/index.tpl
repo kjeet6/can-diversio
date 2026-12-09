@@ -177,10 +177,25 @@
             </div>
           </section>
 
-          {* ================================================================
-             5. ARCADE
-             PLACEHOLDER: there is no arcade photo or video in img/ yet.
-             ================================================================ *}
+          <section class="cd-act cd-act--arcade" id="cd-arcade" data-cd-progress aria-labelledby="cd-arcade-title">
+            <div class="cd-wrap">
+              <div class="cd-act__grid">
+                <div class="cd-act__body">
+                  <span class="cd-eyebrow" data-cd-reveal>Arcade</span>
+                  <h2 id="cd-arcade-title" data-cd-reveal>Preparat per <span class="cd-neon">jugar</span>?</h2>
+                  <p class="cd-lead" data-cd-reveal>Recreatives i partides amb la família o la colla, al costat de la bolera.</p>
+                  <div class="cd-actions" data-cd-reveal>
+                    <a class="cd-btn" href="{url entity='cms' id=9}#arcade">Descobreix l’arcade</a>
+                  </div>
+                </div>
+                <div class="cd-act__media" data-cd-reveal>
+                  <div class="cd-ph cd-ph--arcade" aria-hidden="true">
+                    <img class="cd-ph__art" src="{$cdImg}ph-arcade.svg" width="320" height="240" alt="" loading="lazy">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
           {* ================================================================
              6. FESTES I ANIVERSARIS

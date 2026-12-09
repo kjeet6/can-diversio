@@ -51,10 +51,14 @@ def export_page(route: str) -> None:
         if page and not page.endswith("/"):
             html = html.replace(f'href="/{page}"', f'href="/{page}/"')
             html = html.replace(f'href="/{page}?', f'href="/{page}/?')
+            html = html.replace(f'href="/{page}#', f'href="/{page}/#')
+    if route == "content/9-bolera":
+        html = html.replace('data-bo-contact="/contacteu-nos"', 'data-bo-contact="/contacteu-nos/"')
     if route == "es/":
         for source, target in SPANISH_INNER_ROUTES.items():
             html = html.replace(f'href="{source}"', f'href="{target}"')
             html = html.replace(f'href="{source}?', f'href="{target}?')
+            html = html.replace(f'href="{source}#', f'href="{target}#')
             html = html.replace(f'data-cd-warp="{source}"', f'data-cd-warp="{target}"')
 
     output = DIST / route / "index.html" if route else DIST / "index.html"

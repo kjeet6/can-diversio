@@ -45,11 +45,12 @@
       <a class="cd-footer__mark" href="{$urls.base_url}" aria-label="{$shop.name}">
         <span>Can</span><span>Diversió</span>
       </a>
-      <p class="cd-footer__tagline">Parc infantil i festes d’aniversari.</p>
+      <p class="cd-footer__tagline">Bolera, arcade, parc infantil i festes d’aniversari.</p>
 
       <nav class="cd-footer__nav" aria-label="Peu de pàgina">
         <a href="{url entity='cms' id=7}">Parc infantil</a>
         <a href="{url entity='cms' id=9}">Bolera</a>
+        <a href="{url entity='cms' id=9}#arcade">Arcade</a>
         <a href="{url entity='cms' id=6}">Qui som</a>
         <a href="{url entity='contact'}">Contacte</a>
         <a href="{url entity='cms' id=8}">Preus</a>
@@ -68,7 +69,7 @@
         </a>
       </div>
 
-      <a class="cd-footer__cta" href="{url entity='contact'}">Reserva el parc o una festa</a>
+      <a class="cd-footer__cta" href="{url entity='contact'}">Consultes i reserves</a>
     </div>
 
     <div class="cd-footer__legal">

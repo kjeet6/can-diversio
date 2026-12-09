@@ -30,8 +30,8 @@ META = {
         "Can Diversió, parque infantil y fiestas de cumpleaños en Les Preses (Girona). Descubre Planeta Màgic y reserva tu visita o la fiesta de tus hijos.", "es_ES"),
     "content/7-planeta-magic/index.html": ("/content/7-planeta-magic/", "Planeta Màgic, parc infantil a Les Preses | Can Diversió",
         "Planeta Màgic, el parc d'oci infantil de Can Diversió a Les Preses: jocs per a nens i nenes de 0 a 12 anys, paquets de festa i reserves per correu.", "ca_ES"),
-    "content/9-bolera/index.html": ("/content/9-bolera/", "Bolera a Les Preses | Can Diversió",
-        "Vine a jugar a bitlles a la bolera de Can Diversió, a Les Preses (Girona). Consulta la disponibilitat de pistes per jugar en família o amb la colla.", "ca_ES"),
+    "content/9-bolera/index.html": ("/content/9-bolera/", "Bolera i Arcade a Les Preses | Can Diversió",
+        "Juga a bitlles i descobreix la sala arcade de Can Diversió a Les Preses (Girona). Consulta tarifes i disponibilitat o demana una pista VIP.", "ca_ES"),
     "content/6-qui-som/index.html": ("/content/6-qui-som/", "Qui som | Can Diversió, parc infantil a Les Preses",
         "Coneix l'equip de Can Diversió, el parc infantil i espai de festes d'aniversari de Les Preses (Girona). Horaris, adreça i com contactar-nos.", "ca_ES"),
     "content/8-preus/index.html": ("/content/8-preus/", "Preus i festes d’aniversari a Les Preses | Can Diversió",
@@ -84,7 +84,7 @@ BUSINESS = {
     "image": COVER,
     "logo": BASE + "/img/logo.png",
     "email": MAIL,
-    "description": "Parc infantil cobert, bolera i espai de festes d’aniversari a Les Preses (Girona), amb tobogans, piscina de boles i inflables gegants.",
+    "description": "Parc infantil cobert, bolera, sala de jocs arcade i espai de festes d’aniversari a Les Preses (Girona).",
     "priceRange": "4 € - 27,95 €",
     "sameAs": ["https://www.instagram.com/can_diversio/"],
     "areaServed": "Les Preses, la Garrotxa i Girona",
@@ -192,11 +192,19 @@ MAP_BLOCK = f'''              <div class="ct-map" data-cd-reveal>
 '''
 
 # The static export cannot select a contact topic from the request in Smarty.
-BOWLING_CONTACT = '''<script id="cd-bowling-contact">
+ACTIVITY_CONTACT = '''<script id="cd-activity-contact">
   document.addEventListener('DOMContentLoaded', function () {
-    if (new URLSearchParams(window.location.search).get('activitat') !== 'bolera') return;
-    var topic = document.querySelector('[data-ct-bolera][aria-pressed="false"]');
-    if (topic) topic.click();
+    var params = new URLSearchParams(window.location.search);
+    var activity = params.get('activitat');
+    if (activity !== 'bolera' && activity !== 'arcade') return;
+    var topic = document.querySelector('[data-ct-activity="' + activity + '"]');
+    var field = document.getElementById('ct-message');
+    if (!topic || !field || field.value) return;
+    topic.click();
+    var request = params.get('missatge');
+    if (activity === 'bolera' && request) {
+      field.value = request.slice(0, field.maxLength);
+    }
   });
 </script>
 '''
@@ -236,8 +244,8 @@ for path, (canon, title, desc, loc) in META.items():
 
     # contact page: form target + map
     if path == "contacteu-nos/index.html":
-        if 'id="cd-bowling-contact"' not in html:
-            html = html.replace("</body>", BOWLING_CONTACT + "</body>", 1)
+        if 'id="cd-activity-contact"' not in html:
+            html = html.replace("</body>", ACTIVITY_CONTACT + "</body>", 1)
         html = html.replace("https://formsubmit.co/" + MAIL, "https://formsubmit.co/" + MAIL)
         if "ct-map" not in html:
             html = html.replace('</aside>', MAP_BLOCK + '            </aside>', 1)
@@ -255,7 +263,7 @@ bots = ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "Perpl
 ## Pàgines
 - [Inici]({BASE}/): presentació i preguntes freqüents
 - [Parc infantil]({BASE}/content/7-planeta-magic/): jocs, paquets d'aniversari i preus
-- [Bolera]({BASE}/content/9-bolera/): informació i reserves de pistes
+- [Bolera i arcade]({BASE}/content/9-bolera/): sala de jocs, tarifes i sol·licituds de pistes VIP
 - [Preus]({BASE}/content/8-preus/): entrades i paquets d'aniversari
 - [Qui som]({BASE}/content/6-qui-som/): l'equip, adreça i horaris
 - [Contacte i reserves]({BASE}/contacteu-nos/): formulari i mapa

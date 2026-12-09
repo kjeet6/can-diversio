@@ -1,10 +1,21 @@
 """Post-process the exported static site: SEO meta, reserves@ mailbox, map, no legal pages."""
-import re, shutil, sys
+import json
+import re
+import shutil
+import sys
+from html import escape, unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "sites/can-diversio-preview/dist"
 BASE = "https://candiversio.cat"
+SITE_NAME = "Can Diversió"
+ASSET_ROOT = "/themes/can-diversio/assets/img/"
+COVER = BASE + ASSET_ROOT + "parc-jungla-1000.jpg"
+FAVICON = ASSET_ROOT + "favicon-v2.png"
+WEBSITE_ID = BASE + "/#website"
+BUSINESS_ID = BASE + "/#business"
+HOME_ALTERNATES = {"ca": "/", "es": "/es/", "x-default": "/"}
 MAIL = "reserves@candiversio.cat"
 ADDR_Q = "Carrer+de+la+T%C3%A8cnica+3,+17178+Les+Preses,+Girona"
 
@@ -12,51 +23,148 @@ ADDR_Q = "Carrer+de+la+T%C3%A8cnica+3,+17178+Les+Preses,+Girona"
 for d in ("content/2-legal-notice", "content/3-terms-and-conditions-of-use"):
     shutil.rmtree(DIST / d, ignore_errors=True)
 
-# 2. og image
-shutil.copy2(ROOT / "work/can-diversio-enllac-public.jpg", DIST / "img/og-can-diversio.jpg")
-
 META = {
-    "index.html": ("/", "Can Diversió – Parc infantil i festes a Les Preses",
-        "Can Diversió, parc infantil i festes d'aniversari a Les Preses (Girona). Descobreix Planeta Màgic i reserva la teva visita o la festa dels teus fills.", "ca_ES"),
+    "index.html": ("/", "Can Diversió | Parc Infantil i Festes d’Aniversari",
+        "Descobreix Can Diversió, un espai d’oci infantil per jugar, celebrar aniversaris i gaudir en família. Vine a viure una experiència plena de diversió!", "ca_ES"),
     "es/index.html": ("/es/", "Can Diversió – Parque infantil y fiestas en Les Preses",
         "Can Diversió, parque infantil y fiestas de cumpleaños en Les Preses (Girona). Descubre Planeta Màgic y reserva tu visita o la fiesta de tus hijos.", "es_ES"),
     "content/7-planeta-magic/index.html": ("/content/7-planeta-magic/", "Planeta Màgic, parc infantil a Les Preses | Can Diversió",
         "Planeta Màgic, el parc d'oci infantil de Can Diversió a Les Preses: jocs per a nens i nenes de 0 a 12 anys, paquets de festa i reserves per correu.", "ca_ES"),
     "content/6-qui-som/index.html": ("/content/6-qui-som/", "Qui som | Can Diversió, parc infantil a Les Preses",
         "Coneix l'equip de Can Diversió, el parc infantil i espai de festes d'aniversari de Les Preses (Girona). Horaris, adreça i com contactar-nos.", "ca_ES"),
-    "content/8-preus/index.html": ("/content/8-preus/", "Preus i paquets d'aniversari | Can Diversió",
+    "content/8-preus/index.html": ("/content/8-preus/", "Preus i festes d’aniversari a Les Preses | Can Diversió",
         "Consulta els preus del parc infantil i els paquets d'aniversari de Can Diversió a Les Preses. Reserva per correu a reserves@candiversio.cat.", "ca_ES"),
     "contacteu-nos/index.html": ("/contacteu-nos/", "Contacte i reserves | Can Diversió, Les Preses",
         "Reserva el parc infantil o una festa d'aniversari a Can Diversió. Escriu-nos a reserves@candiversio.cat o ve a Carrer de la Tècnica, 3, Les Preses.", "ca_ES"),
 }
 
 
-def set_head(html, path, canon, title, desc, locale):
+def set_head(html, canon, title, desc, locale):
     url = BASE + canon
-    html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1, flags=re.S)
-    html = re.sub(r'\s*<meta name="description"[^>]*>', "", html)
+    home = canon in ("/", "/es/")
+    head_title = escape(title, quote=False)
+    desc = escape(desc)
+    og_title = escape(SITE_NAME if canon == "/" else title)
+    image_alt = {
+        "ca_ES": "Tobogans i zona de joc del parc infantil Can Diversió a Les Preses",
+        "es_ES": "Toboganes y zona de juegos del parque infantil Can Diversió en Les Preses",
+    }[locale]
+    html = re.sub(r"<title>.*?</title>", f"<title>{head_title}</title>", html, count=1, flags=re.S)
+    html = re.sub(r'\s*<meta name="(?:description|robots|twitter:card)"[^>]*>', "", html)
     html = re.sub(r'\s*<link rel="canonical"[^>]*>', "", html)
     html = re.sub(r'\s*<link rel="alternate"[^>]*hreflang[^>]*>', "", html)
-    html = re.sub(r'\s*<meta property="og:(title|description|url|type|site_name|image|locale)"[^>]*>', "", html)
-    if path in ("index.html", "es/index.html"):
-        alts = (f'<link rel="alternate" href="{BASE}/" hreflang="ca">\n'
-                f'  <link rel="alternate" href="{BASE}/es/" hreflang="es">\n'
-                f'  <link rel="alternate" href="{BASE}/" hreflang="x-default">\n  ')
-    else:
-        alts = f'<link rel="alternate" href="{url}" hreflang="ca">\n  '
+    html = re.sub(r'\s*<link rel="(?:shortcut )?icon"[^>]*>', "", html)
+    html = re.sub(r'\s*<meta property="og:[^"]*"[^>]*>', "", html)
+    alts = "".join(
+        f'<link rel="alternate" href="{BASE}{route}" hreflang="{lang}">\n  '
+        for lang, route in HOME_ALTERNATES.items()
+    ) if home else ""
     block = (f'<meta name="description" content="{desc}">\n  <link rel="canonical" href="{url}">\n  {alts}'
-             f'<meta property="og:title" content="{title}">\n  <meta property="og:description" content="{desc}">\n'
-             f'  <meta property="og:url" content="{url}">\n  <meta property="og:site_name" content="Can Diversió">\n'
+             f'<meta name="robots" content="index, follow, max-image-preview:large">\n'
+             f'  <link rel="icon" type="image/png" sizes="256x256" href="{FAVICON}">\n'
+             f'  <meta property="og:title" content="{og_title}">\n  <meta property="og:description" content="{desc}">\n'
+             f'  <meta property="og:url" content="{url}">\n  <meta property="og:site_name" content="{SITE_NAME}">\n'
              f'  <meta property="og:type" content="website">\n  <meta property="og:locale" content="{locale}">\n'
-             f'  <meta property="og:image" content="{BASE}/img/og-can-diversio.jpg">\n'
+             f'  <meta property="og:image" content="{COVER}">\n'
+             f'  <meta property="og:image:type" content="image/jpeg">\n'
+             f'  <meta property="og:image:width" content="1000">\n'
+             f'  <meta property="og:image:height" content="564">\n'
+             f'  <meta property="og:image:alt" content="{image_alt}">\n'
              f'  <meta name="twitter:card" content="summary_large_image">\n')
     return html.replace("</title>", "</title>\n  " + block, 1)
 
 
-LOCAL_LD = f'''<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"AmusementPark","name":"Can Diversió","url":"{BASE}/","image":"{BASE}/img/og-can-diversio.jpg","email":"{MAIL}","description":"Parc infantil cobert i espai de festes d'aniversari a Les Preses (Girona), amb tobogans, piscina de boles i inflables gegants.","priceRange":"4 € - 27,95 €","sameAs":["https://www.instagram.com/can_diversio/"],"areaServed":"Les Preses, La Garrotxa, Girona","address":{{"@type":"PostalAddress","streetAddress":"Carrer de la Tècnica, 3","postalCode":"17178","addressLocality":"Les Preses","addressRegion":"Girona","addressCountry":"ES"}},"hasMap":"https://www.google.com/maps?q={ADDR_Q}","openingHoursSpecification":[{{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"16:00","closes":"21:00"}},{{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"11:00","closes":"22:00"}}]}}
-</script>
-'''
+BUSINESS = {
+    "@type": "AmusementPark",
+    "@id": BUSINESS_ID,
+    "name": SITE_NAME,
+    "url": BASE + "/",
+    "image": COVER,
+    "logo": BASE + "/img/logo.png",
+    "email": MAIL,
+    "description": "Parc infantil cobert i espai de festes d’aniversari a Les Preses (Girona), amb tobogans, piscina de boles i inflables gegants.",
+    "priceRange": "4 € - 27,95 €",
+    "sameAs": ["https://www.instagram.com/can_diversio/"],
+    "areaServed": "Les Preses, la Garrotxa i Girona",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Carrer de la Tècnica, 3",
+        "postalCode": "17178",
+        "addressLocality": "Les Preses",
+        "addressRegion": "Girona",
+        "addressCountry": "ES",
+    },
+    "hasMap": f"https://www.google.com/maps?q={ADDR_Q}",
+    "openingHoursSpecification": [
+        {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "16:00",
+            "closes": "21:00",
+        },
+        {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Saturday", "Sunday"],
+            "opens": "11:00",
+            "closes": "22:00",
+        },
+    ],
+}
+
+
+def json_ld_markup(data):
+    payload = json.dumps(data, ensure_ascii=False, indent=2).replace("<", r"\u003c")
+    return f'<script type="application/ld+json">\n{payload}\n</script>'
+
+
+def set_schema(html, canon, title, desc, locale):
+    url = BASE + canon
+
+    def replace_exported_schema(match):
+        if match.group(1):
+            return ""
+        source = match.group(2).strip()
+        try:
+            data = json.loads(source)
+        except json.JSONDecodeError:
+            data = json.loads(unescape(source))
+        if not isinstance(data, dict):
+            return match.group(0)
+        if data.get("@type") in ("Organization", "WebPage", "WebSite", "AmusementPark"):
+            return ""
+        if data.get("@type") == "BreadcrumbList":
+            for entry in data["itemListElement"]:
+                if entry["item"].startswith("/"):
+                    entry["item"] = BASE + entry["item"]
+            return "\n" + json_ld_markup(data)
+        return match.group(0)
+
+    html = re.sub(r'\s*<script type="application/ld\+json"( id="cd-schema")?>(.*?)</script>',
+                  replace_exported_schema, html, flags=re.S)
+    webpage = {
+        "@type": "WebPage",
+        "@id": url + "#webpage",
+        "url": url,
+        "name": title,
+        "description": desc,
+        "inLanguage": locale.replace("_", "-"),
+        "isPartOf": {"@id": WEBSITE_ID},
+    }
+    graph = [webpage]
+    if canon == "/":
+        website = {
+            "@type": "WebSite",
+            "@id": WEBSITE_ID,
+            "url": BASE + "/",
+            "name": SITE_NAME,
+            "inLanguage": ["ca-ES", "es-ES"],
+            "publisher": {"@id": BUSINESS_ID},
+        }
+        webpage["mainEntity"] = {"@id": BUSINESS_ID}
+        graph.extend((website, BUSINESS))
+    schema = json_ld_markup({"@context": "https://schema.org", "@graph": graph})
+    schema = schema.replace('type="application/ld+json"', 'type="application/ld+json" id="cd-schema"', 1)
+    return html.replace("</head>", schema + "\n</head>", 1)
 
 
 FAQ = [
@@ -84,14 +192,9 @@ MAP_BLOCK = f'''              <div class="ct-map" data-cd-reveal>
 for path, (canon, title, desc, loc) in META.items():
     f = DIST / path
     html = f.read_text(encoding="utf-8")
-    html = set_head(html, path, canon, title, desc, loc)
-
-    # JSON-LD relative urls -> absolute
-    def fix_ld(m):
-        return re.sub(r'("(?:url|@id)"\s*:\s*")/', lambda x: x.group(1) + BASE + "/", m.group(0))
-    html = re.sub(r'<script type="application/ld\+json">.*?</script>', fix_ld, html, flags=re.S)
+    html = set_head(html, canon, title, desc, loc)
+    html = set_schema(html, canon, title, desc, loc)
     if path == "index.html":
-        html = html.replace("</head>", LOCAL_LD + "</head>", 1)
         if "cd-faq" not in html:
             html = html.replace("</main>", FAQ_HTML + "    </main>", 1)
 
@@ -146,17 +249,24 @@ bots = ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "Perpl
 - Adreça: Carrer de la Tècnica, 3, 17178 Les Preses, Girona
 - Horari: dimarts a divendres laborables 16:00-21:00; dissabte i diumenge 11:00-22:00
 """, encoding="utf-8")
-urls = [BASE + v[0] for v in META.values()]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-for u in urls:
-    sm.append(f"  <url><loc>{u}</loc></url>")
+for canon, *_ in META.values():
+    sm.append(f"  <url>\n    <loc>{BASE}{canon}</loc>")
+    if canon in ("/", "/es/"):
+        sm.extend(
+            f'    <xhtml:link rel="alternate" hreflang="{lang}" href="{BASE}{route}"/>'
+            for lang, route in HOME_ALTERNATES.items()
+        )
+    sm.append("  </url>")
 sm.append("</urlset>")
 (DIST / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
 (DIST / ".htaccess").write_text(f"""# Canonical host: everything goes to https://candiversio.cat (301)
 RewriteEngine On
-RewriteCond %{{HTTP_HOST}} !^candiversio\\.cat$ [NC]
-RewriteRule ^(.*)$ {BASE}/$1 [R=301,L]
+RewriteRule ^content/9-bolera(?:/index\\.html)?/?$ {BASE}/content/7-planeta-magic/ [R=301,L]
+RewriteCond %{{HTTP_HOST}} !^candiversio\\.cat$ [NC,OR]
+RewriteCond %{{HTTPS}} !=on
+RewriteRule ^ {BASE}%{{REQUEST_URI}} [R=301,L,NE]
 
 # Compression
 <IfModule mod_deflate.c>

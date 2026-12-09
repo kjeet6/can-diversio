@@ -53,6 +53,11 @@ def prepare_export() -> None:
     else:
         raise RuntimeError(f"El web local no respon a {LOCAL_ORIGIN}/")
 
+    run(
+        "docker", "compose", "exec", "-T", "prestashop", "php", "-r",
+        '$_SERVER["HTTP_HOST"] = "localhost:8092"; '
+        'require "config/config.inc.php"; Tools::clearSmartyCache();',
+    )
     print("Generant els fitxers estàtics...")
     run(sys.executable, str(ROOT / "tools/export-site.py"))
     print("Aplicant SEO, correu de reserves i mapa...")

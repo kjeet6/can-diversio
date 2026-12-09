@@ -113,6 +113,7 @@
     <nav class="cd-nav__inner" aria-label="Principal">
       <ul class="cd-nav__list">
         <li style="--i:0"><a class="cd-nav__link" href="{url entity='cms' id=7}">Parc infantil</a></li>
+        <li style="--i:1"><a class="cd-nav__link" href="{url entity='cms' id=9}">Bolera</a></li>
         <li style="--i:2"><a class="cd-nav__link" href="{url entity='cms' id=6}">Qui som</a></li>
         <li style="--i:3" class="cd-nav__item--contact">
           <a class="cd-nav__link" href="{url entity='contact'}">Contacte</a>

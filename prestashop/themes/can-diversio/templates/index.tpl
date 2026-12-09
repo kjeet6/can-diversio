@@ -101,12 +101,25 @@
             </div>
           </section>
 
-          {* ================================================================
-             3. BOLERA
-             PLACEHOLDER: there is no bowling photo or video in img/ yet.
-             Replace the whole .cd-ph block with a <picture> built like the
-             ones in the PARC section below.
-             ================================================================ *}
+          <section class="cd-act cd-act--bolera" id="cd-bolera" data-cd-progress aria-labelledby="cd-bolera-title">
+            <div class="cd-wrap">
+              <div class="cd-act__grid">
+                <div class="cd-act__media" data-cd-reveal>
+                  <div class="cd-ph cd-ph--bolera" aria-hidden="true">
+                    <img class="cd-ph__art" src="{$cdImg}ph-bolera.svg" width="320" height="240" alt="" loading="lazy">
+                  </div>
+                </div>
+                <div class="cd-act__body">
+                  <span class="cd-eyebrow" data-cd-reveal>Bolera</span>
+                  <h2 id="cd-bolera-title" data-cd-reveal style="--cd-d:.06s">Que comenci la partida</h2>
+                  <p class="cd-lead" data-cd-reveal style="--cd-d:.12s">Vine a jugar a bitlles a Les Preses amb la família o la colla.</p>
+                  <div class="cd-actions" data-cd-reveal style="--cd-d:.18s">
+                    <a class="cd-btn" href="{url entity='cms' id=9}">Descobreix la bolera</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
           {* ================================================================
              4. PARC INFANTIL

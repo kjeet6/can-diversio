@@ -49,6 +49,7 @@
 
       <nav class="cd-footer__nav" aria-label="Peu de pàgina">
         <a href="{url entity='cms' id=7}">Parc infantil</a>
+        <a href="{url entity='cms' id=9}">Bolera</a>
         <a href="{url entity='cms' id=6}">Qui som</a>
         <a href="{url entity='contact'}">Contacte</a>
         <a href="{url entity='cms' id=8}">Preus</a>

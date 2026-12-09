@@ -182,10 +182,11 @@
                 <span class="ct-tags__label">Us escric per:</span>
                 <button type="button" class="ct-tag{if $cdActivity === 'parc'} is-on{/if}" data-ct-tag="el parc infantil" aria-pressed="{if $cdActivity === 'parc'}true{else}false{/if}">🎠 Parc infantil</button>
                 <button type="button" class="ct-tag{if $cdActivity === 'festa'} is-on{/if}" data-ct-tag="una festa d'aniversari" aria-pressed="{if $cdActivity === 'festa'}true{else}false{/if}">🎂 Festes</button>
+                <button type="button" class="ct-tag{if $cdActivity === 'bolera'} is-on{/if}" data-ct-tag="la bolera" data-ct-bolera aria-pressed="{if $cdActivity === 'bolera'}true{else}false{/if}">🎳 Bolera</button>
               </div>
 
               <div class="ct-form" id="cs-form">
-                <p>Parlem de la teva visita o festa d’aniversari. T'escriurem al correu que ens deixis.</p>
+                <p>Parlem de la teva visita, partida de bitlles o festa d’aniversari. T'escriurem al correu que ens deixis.</p>
                 <p class="ct-form__status" id="ct-form-status" role="status" hidden></p>
                 <form action="https://formsubmit.co/lespreses26@gmail.com" method="post" accept-charset="UTF-8">
                   <input type="hidden" name="_subject" value="Nova consulta de Can Diversió">

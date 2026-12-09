@@ -15,11 +15,23 @@ PAGES = (
     "es/",
     "contacteu-nos",
     "content/7-planeta-magic",
+    "content/9-bolera",
     "content/6-qui-som",
     "content/8-preus",
     "content/2-legal-notice",
     "content/3-terms-and-conditions-of-use",
 )
+
+# The export has a Spanish homepage and one shared set of inner pages.
+SPANISH_INNER_ROUTES = {
+    "/es/contactenos": "/contacteu-nos/",
+    "/es/content/7-planeta-magico": "/content/7-planeta-magic/",
+    "/es/content/9-bolera": "/content/9-bolera/",
+    "/es/content/6-quienes-somos": "/content/6-qui-som/",
+    "/es/content/8-precios": "/content/8-preus/",
+    "/es/content/2-aviso-legal": "/content/2-legal-notice/",
+    "/es/content/3-terminos-y-condiciones-de-uso": "/content/3-terms-and-conditions-of-use/",
+}
 
 
 def export_page(route: str) -> None:
@@ -38,6 +50,12 @@ def export_page(route: str) -> None:
     for page in PAGES:
         if page and not page.endswith("/"):
             html = html.replace(f'href="/{page}"', f'href="/{page}/"')
+            html = html.replace(f'href="/{page}?', f'href="/{page}/?')
+    if route == "es/":
+        for source, target in SPANISH_INNER_ROUTES.items():
+            html = html.replace(f'href="{source}"', f'href="{target}"')
+            html = html.replace(f'href="{source}?', f'href="{target}?')
+            html = html.replace(f'data-cd-warp="{source}"', f'data-cd-warp="{target}"')
 
     output = DIST / route / "index.html" if route else DIST / "index.html"
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -48,17 +66,6 @@ def export_page(route: str) -> None:
 def main() -> None:
     for route in PAGES:
         export_page(route)
-
-    old_activity = DIST / "content/9-bolera/index.html"
-    old_activity.parent.mkdir(parents=True, exist_ok=True)
-    old_activity.write_text(
-        '<!doctype html><html lang="ca"><head><meta charset="utf-8">'
-        '<meta http-equiv="refresh" content="0;url=/content/7-planeta-magic/">'
-        '<title>Parc infantil | Can Diversió</title></head><body>'
-        '<p><a href="/content/7-planeta-magic/">Ves al parc infantil</a></p>'
-        '</body></html>',
-        encoding="utf-8",
-    )
 
     copytree(
         ROOT / "prestashop/themes/can-diversio/assets",

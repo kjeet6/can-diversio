@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ftplib
 import os
+import ssl
 import subprocess
 import sys
 import time
@@ -96,9 +97,10 @@ def ftp_password() -> str:
 
 def upload(files: list[Path], password: str) -> None:
     print(f"Pujant {len(files)} fitxers a {FTP_HOST}:/web...")
-    with ftplib.FTP(timeout=30) as ftp:
+    with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
         ftp.connect(FTP_HOST, 21)
         ftp.login(FTP_USER, password)
+        ftp.prot_p()
         ftp.cwd("/web")
         created: set[str] = set()
         for index, path in enumerate(files, 1):

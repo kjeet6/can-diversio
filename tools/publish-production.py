@@ -19,6 +19,11 @@ FTP_HOST = "ftp.candiversio.cat"
 FTP_USER = "candiver39"
 KEYCHAIN_SERVICE = "can-diversio-cdmon-ftp"
 LOCAL_ORIGIN = "http://localhost:8092"
+PUBLIC_ROOT_FILES = {".htaccess", "robots.txt", "llms.txt", "sitemap.xml"}
+STATIC_EXTENSIONS = {
+    ".html", ".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".avif",
+    ".gif", ".ico", ".mp4", ".webm", ".woff", ".woff2", ".ttf", ".eot", ".otf",
+}
 
 
 def run(*args: str) -> None:
@@ -66,15 +71,29 @@ def prepare_export() -> None:
 
 
 def validate_export() -> list[Path]:
+    if DIST.is_symlink():
+        raise RuntimeError("La carpeta d'exportació és un enllaç simbòlic")
+    files = []
+    for path in sorted(DIST.rglob("*")):
+        relative = path.relative_to(DIST)
+        if path.is_symlink():
+            raise RuntimeError(f"Enllaç simbòlic a l'exportació: {relative}")
+        if path.is_dir() or path.name == ".DS_Store":
+            continue
+        if not path.is_file():
+            raise RuntimeError(f"Entrada no publicable: {relative}")
+        if relative.as_posix() not in PUBLIC_ROOT_FILES:
+            hidden = any(part.startswith(".") for part in relative.parts)
+            if hidden or path.suffix.lower() not in STATIC_EXTENSIONS:
+                raise RuntimeError(f"Fitxer no previst a l'exportació: {relative}")
+        files.append(path)
+
     if not (DIST / "index.html").is_file():
         raise RuntimeError(f"Falta {DIST / 'index.html'}")
     if "Can Diversió" not in (DIST / "index.html").read_text(encoding="utf-8"):
         raise RuntimeError("La portada exportada no és la de Can Diversió")
-    files = sorted(path for path in DIST.rglob("*") if path.is_file() and path.name != ".DS_Store")
-    if not files:
-        raise RuntimeError("L'exportació està buida")
     for path in files:
-        if path.suffix == ".html":
+        if path.suffix.lower() == ".html":
             html = path.read_text(encoding="utf-8")
             if "localhost:8092" in html or "localhost:8080" in html:
                 raise RuntimeError(f"L'exportació conté enllaços locals: {path}")

@@ -1,0 +1,37 @@
+name: Provar exportació PrestaShop
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: can-diversio-production
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools -p 'test_cloud.py'
+      - name: Fetch approved public CMS seed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download cloud-seed -p seed.sql.gz
+      - name: Build in disposable Docker stack
+        env:
+          SEED_SHA256: ${{ vars.SEED_SHA256 }}
+        run: bash tools/cloud-build.sh
+      - name: Validate and package
+        run: |
+          python3 tools/cloud.py
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --mode='u+rwX,go+rX,go-w' -cf site.tar -C dist .
+          echo "Commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum site.tar | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: static-site
+          path: site.tar
+          retention-days: 3

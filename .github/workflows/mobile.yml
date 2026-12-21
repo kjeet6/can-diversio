@@ -1,0 +1,37 @@
+name: Publicar des del mòbil
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Deixa-ho buit per revisar. Per publicar, enganxa el codi de la revisió"
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: can-diversio-production
+  cancel-in-progress: false
+jobs:
+  mobile:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tools -p 'test_cloud.py'
+      - run: sudo apt-get update -qq && sudo apt-get install -y python3-paramiko
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_SHA" == "$(gh api "repos/$GITHUB_REPOSITORY/branches/production" --jq .commit.sha)" ]]
+      - name: Revisar o publicar
+        env:
+          APPROVED: ${{ inputs.code }}
+          SSH_HOST: ${{ secrets.CDMON_HOST }}
+          SSH_PORT: ${{ secrets.CDMON_PORT }}
+          SSH_USER: ${{ secrets.CDMON_USER }}
+          SSH_PASSWORD: ${{ secrets.CDMON_PASSWORD }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CDMON_KNOWN_HOSTS }}
+        run: /usr/bin/python3 tools/mobile.py

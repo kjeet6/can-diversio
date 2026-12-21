@@ -5,7 +5,7 @@ import os
 import re
 from pathlib import Path
 
-from cloud import MEDIA, PAGES, ROOT_FILES, deploy, read, require, session, validate_files
+from cloud import MEDIA, PAGES, ROOT_FILES, deploy, read, require, session, validate_files, verify_site, BASE
 
 
 def patch(files, operations):
@@ -29,6 +29,12 @@ def patch(files, operations):
 
 
 def mobile(sftp, release, approval):
+    target = os.environ.get("TARGET", "proves")
+    require(target in {"proves", "production"}, "Invalid target")
+    origin = BASE if target == "production" else os.environ.get("STAGING_URL", "")
+    require(re.fullmatch(r"https://[a-zA-Z0-9.-]+", origin), "Set an HTTPS origin")
+    if target == "proves":
+        require(origin.lower() != BASE and os.environ["SSH_HOST"], "Check staging account")
     names = set(PAGES) | ROOT_FILES
     files = {name: read(sftp, "/web/" + name) for name in names}
     require(all(files.values()), "Missing public files")
@@ -46,6 +52,7 @@ def mobile(sftp, release, approval):
     result = patch(files, operations)
     validate_files(result)
     digest = hashlib.sha256(os.environ["GITHUB_SHA"].encode())
+    digest.update((target + origin).encode())
     for name in sorted(result):
         digest.update(name.encode() + b"\0")
         for payload in (files[name], result[name]):
@@ -56,7 +63,7 @@ def mobile(sftp, release, approval):
             print("Codi per publicar després de revisar les diferències:", code, file=summary)
         return
     require(code == approval, "Site or branch changed. Repeat preview")
-    deploy(sftp, result, release, baseline=files)
+    deploy(sftp, result, release, verify=lambda f: verify_site(f, origin), baseline=files)
 
 
 if __name__ == "__main__":

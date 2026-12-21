@@ -55,7 +55,7 @@ class TestMobile(unittest.TestCase):
 
     def test_preview_and_publish(self):
         summary = self.server.path("/summary")
-        with environment.dict(os.environ, GITHUB_SHA="test", GITHUB_STEP_SUMMARY=str(summary)), \
+        with environment.dict(os.environ, GITHUB_SHA="test", TARGET="production", GITHUB_STEP_SUMMARY=str(summary)), \
                 environment.object(Path, "read_text", return_value=json.dumps([self.op])), \
                 environment.object(mobile, "deploy") as mock:
             mobile.mobile(self.server, "1", "")
@@ -96,3 +96,22 @@ class TestMobile(unittest.TestCase):
     def test_invalid_target(self):
         with self.assertRaises(RuntimeError):
             mobile.patch(self.files, [dict(self.op, file="../private")])
+
+    def test_interrupted_upload(self):
+        new = dict(self.new, **{"robots.txt": self.files["robots.txt"] + b"\n"})
+        rename = self.server.posix_rename
+
+        def interrupt(src, dest):
+            if dest == "/web/index.html" and src.endswith(".new"):
+                raise OSError("Interrupted")
+            rename(src, dest)
+
+        self.server.posix_rename = interrupt
+        with self.assertRaises(OSError):
+            cloud.deploy(self.server, new, "run", lambda f: None, self.files)
+        self.assertEqual(cloud.read(self.server, "/web/robots.txt"), self.files["robots.txt"])
+
+    def test_missing_staging(self):
+        with environment.dict(os.environ, TARGET="proves", STAGING_URL=""):
+            with self.assertRaises(RuntimeError):
+                mobile.mobile(self.server, "1", "")

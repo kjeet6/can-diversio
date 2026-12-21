@@ -2,6 +2,13 @@ name: Publicar des del mòbil
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "Destinació"
+        required: true
+        type: choice
+        options:
+          - proves
+          - production
       code:
         description: "Deixa-ho buit per revisar. Per publicar, enganxa el codi de la revisió"
         type: string
@@ -28,10 +35,12 @@ jobs:
           [[ "$GITHUB_SHA" == "$(gh api "repos/$GITHUB_REPOSITORY/branches/production" --jq .commit.sha)" ]]
       - name: Revisar o publicar
         env:
+          TARGET: ${{ inputs.target }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
           APPROVED: ${{ inputs.code }}
-          SSH_HOST: ${{ secrets.CDMON_HOST }}
-          SSH_PORT: ${{ secrets.CDMON_PORT }}
-          SSH_USER: ${{ secrets.CDMON_USER }}
-          SSH_PASSWORD: ${{ secrets.CDMON_PASSWORD }}
-          SSH_KNOWN_HOSTS: ${{ secrets.CDMON_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets[format('{0}_HOST', inputs.target == 'production' && 'CDMON' || 'STAGING')] }}
+          SSH_PORT: ${{ secrets[format('{0}_PORT', inputs.target == 'production' && 'CDMON' || 'STAGING')] }}
+          SSH_USER: ${{ secrets[format('{0}_USER', inputs.target == 'production' && 'CDMON' || 'STAGING')] }}
+          SSH_PASSWORD: ${{ secrets[format('{0}_PASSWORD', inputs.target == 'production' && 'CDMON' || 'STAGING')] }}
+          SSH_KNOWN_HOSTS: ${{ secrets[format('{0}_KNOWN_HOSTS', inputs.target == 'production' && 'CDMON' || 'STAGING')] }}
         run: /usr/bin/python3 tools/mobile.py

@@ -79,9 +79,9 @@ def write_new(sftp, path, data):
     require(read(sftp, path) == data, "Transfer verification failed")
 
 
-def verify_site(files):
+def verify_site(files, origin=BASE):
     for name, route in {**PAGES, "robots.txt": "/robots.txt", "sitemap.xml": "/sitemap.xml"}.items():
-        url = BASE + route
+        url = origin + route
         with urlopen(url, timeout=15) as result:
             require(result.status == 200 and result.geturl() == url and result.read() == files[name],
                     f"Public verification failed: {route}")

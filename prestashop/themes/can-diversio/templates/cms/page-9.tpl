@@ -80,12 +80,42 @@
         <section class="bo-prices" id="preus-bolera" aria-labelledby="bo-prices-title">
           <header class="bo-sechead" data-cd-reveal>
             <h2 id="bo-prices-title">Preus de la bolera i l’arcade</h2>
-            <p>Escriu-nos per consultar les tarifes i les opcions de grup.</p>
+            <p>Oferta d'obertura de la bolera.</p>
           </header>
           <div class="bo-prices__cols">
-            <p class="bo-more"><a href="{url entity='contact' params=['activitat' => 'bolera']}#cs-form">Tarifes de la bolera →</a></p>
-            <p class="bo-more"><a href="{url entity='contact' params=['activitat' => 'arcade']}#cs-form">Tarifes de l’arcade →</a></p>
+            <div class="bo-pricelist">
+              <h3 id="bo-price-days-0">Dimarts a dijous</h3>
+              <h4>Pista</h4>
+              <ul aria-labelledby="bo-price-days-0">
+                <li><span>1 partida</span><i aria-hidden="true"></i><b>4,50 €</b></li>
+                <li><span>2 partides</span><i aria-hidden="true"></i><b>11,50 €</b></li>
+              </ul>
+              <p>1 partida: +1 € de sabates. 2 partides: una beguda (refresc o cervesa) i sabates incloses.</p>
+              <h4>Zona VIP</h4>
+              <ul aria-labelledby="bo-price-days-0">
+                <li><span>1 partida</span><i aria-hidden="true"></i><b>5,90 €</b></li>
+                <li><span>2 partides</span><i aria-hidden="true"></i><b>16,50 €</b></li>
+              </ul>
+              <p>1 partida: +1 € de sabates. 2 partides: Beguda, bossa de patates i sabates incloses.</p>
+            </div>
+            <div class="bo-pricelist">
+              <h3 id="bo-price-days-1">Divendres a diumenge</h3>
+              <h4>Pista</h4>
+              <ul aria-labelledby="bo-price-days-1">
+                <li><span>1 partida</span><i aria-hidden="true"></i><b>5,90 €</b></li>
+                <li><span>2 partides</span><i aria-hidden="true"></i><b>12,90 €</b></li>
+              </ul>
+              <p>1 partida: +1 € de sabates. 2 partides: una beguda (refresc o cervesa) i sabates incloses.</p>
+              <h4>Zona VIP</h4>
+              <ul aria-labelledby="bo-price-days-1">
+                <li><span>1 partida</span><i aria-hidden="true"></i><b>7,90 €</b></li>
+                <li><span>2 partides</span><i aria-hidden="true"></i><b>19,50 €</b></li>
+              </ul>
+              <p>1 partida: +1 € de sabates. 2 partides: Una beguda (refresc o cervesa) i sabates incloses.</p>
+            </div>
           </div>
+          <p class="bo-more"><a href="{url entity='contact' params=['activitat' => 'bolera']}#cs-form">Consultes i reserves de la bolera →</a></p>
+          <p class="bo-more"><a href="{url entity='contact' params=['activitat' => 'arcade']}#cs-form">Tarifes de l’arcade →</a></p>
         </section>
 
         <section class="bo-gallery" data-bo-gallery aria-label="Il·lustracions de la bolera i la sala de jocs">

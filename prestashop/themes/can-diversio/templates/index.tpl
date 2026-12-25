@@ -10,7 +10,7 @@
  * All media referenced below is produced by tools/build-media.sh from the
  * originals in img/. Re-run that script after adding new originals.
  *
- * TEXT IS HARDCODED IN CATALAN — the shop's default language. Search for
+ * Most copy is in Catalan. Primary calls to action also support Spanish. Search for
  * `cd-pending` to find every element still waiting for real content.
  *}
 {extends file=$layout}
@@ -114,7 +114,7 @@
                   <h2 id="cd-bolera-title" data-cd-reveal style="--cd-d:.06s">Que comenci la partida</h2>
                   <p class="cd-lead" data-cd-reveal style="--cd-d:.12s">Vine a jugar a bitlles a Les Preses amb la família o la colla.</p>
                   <div class="cd-actions" data-cd-reveal style="--cd-d:.18s">
-                    <a class="cd-btn" href="{url entity='cms' id=9}">Descobreix la bolera</a>
+                    <a class="cd-btn" href="{url entity='cms' id=9}">{if $language.iso_code == 'es'}Descubre la bolera{else}Descobreix la bolera{/if}</a>
                   </div>
                 </div>
               </div>
@@ -170,7 +170,7 @@
                     Ells corren, salten i s'hi perden; vosaltres els veieu des de la taula del costat.
                   </p>
                   <div class="cd-actions" data-cd-reveal style="--cd-d:.18s">
-                    <a class="cd-btn" href="{url entity='contact' params=['activitat' => 'parc']}">Descobreix el parc</a>
+                    <a class="cd-btn" href="{url entity='contact' params=['activitat' => 'parc']}">{if $language.iso_code == 'es'}Descubre el parque{else}Descobreix el parc{/if}</a>
                   </div>
                 </div>
               </div>
@@ -185,7 +185,7 @@
                   <h2 id="cd-arcade-title" data-cd-reveal>Preparat per <span class="cd-neon">jugar</span>?</h2>
                   <p class="cd-lead" data-cd-reveal>Recreatives i partides amb la família o la colla, al costat de la bolera.</p>
                   <div class="cd-actions" data-cd-reveal>
-                    <a class="cd-btn" href="{url entity='cms' id=9}#arcade">Descobreix l’arcade</a>
+                    <a class="cd-btn" href="{url entity='cms' id=9}#arcade">{if $language.iso_code == 'es'}Descubre la zona arcade{else}Descobreix l’arcade{/if}</a>
                   </div>
                 </div>
                 <div class="cd-act__media" data-cd-reveal>
@@ -252,7 +252,7 @@
                   </ul>
 
                   <div class="cd-actions" data-cd-reveal style="--cd-d:.24s">
-                    <a class="cd-btn" href="{url entity='contact' params=['activitat' => 'festa']}">Organitza la seva festa</a>
+                    <a class="cd-btn" href="{url entity='contact' params=['activitat' => 'festa']}">{if $language.iso_code == 'es'}Organiza su fiesta{else}Organitza la seva festa{/if}</a>
                   </div>
                 </div>
               </div>
@@ -367,7 +367,7 @@
               </p>
 
               <div class="cd-actions" data-cd-reveal style="--cd-d:.18s">
-                <a class="cd-btn cd-btn--lg" href="{$cdBook}">Reserva ara</a>
+                <a class="cd-btn cd-btn--lg" href="{$cdBook}">{if $language.iso_code == 'es'}Reserva ahora{else}Reserva ara{/if}</a>
               </div>
 
               <ul class="cd-quick" data-cd-reveal style="--cd-d:.24s">
@@ -394,7 +394,7 @@
     {* Phone-only booking shortcut; slides in once the hero is off screen. *}
     <div class="cd-sticky-cta" data-cd-sticky-cta>
       <span class="cd-sticky-cta__label">Voleu venir a jugar?</span>
-      <a class="cd-btn" href="{$cdBook}">Reserva ara</a>
+      <a class="cd-btn" href="{$cdBook}">{if $language.iso_code == 'es'}Reserva ahora{else}Reserva ara{/if}</a>
     </div>
   {/block}
 

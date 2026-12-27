@@ -11,6 +11,13 @@ function checkPosters(source) {
     /<section\b[^>]*\sid=["']preus-bolera["'][^>]*>([\s\S]*?)<\/section>/gi
   )];
   if (sections.length !== 1) throw new Error('Bloc de tarifes absent o duplicat');
+  const header = sections[0][1].match(/<header\b[^>]*>([\s\S]*?)<\/header>/i)?.[1] || '';
+  const notes = [...header.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)];
+  const label = notes[0]?.[1].replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/’|&#39;|&apos;|&rsquo;|&#8217;/gi, "'").replace(/\s+/g, ' ').trim();
+  if (notes.length !== 1 || label?.toLowerCase() !== "oferta d'obertura de la bolera.") {
+    throw new Error("Revisa l'avís d'oferta d'obertura de la bolera");
+  }
   const lists = [...sections[0][1].matchAll(/<div\b[^>]*\sclass=["']bo-pricelist["'][^>]*>([\s\S]*?)<\/div>/gi)];
   if (lists.length !== expected.length) throw new Error('Nombre de períodes incorrecte');
 
